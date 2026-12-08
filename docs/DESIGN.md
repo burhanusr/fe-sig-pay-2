@@ -245,7 +245,7 @@ To be added in `src/app/shared/components/` during Foundation F3 so all feature 
 - **`app-lottie-icon`:** Thin standalone wrapper around `lottie-web` loading animations from `/lottie/<name>.json`.
 
 ### Inputs / Form Fields
-- Every `<mat-form-field>` uses `appearance="outline"` and carries `class="fuse-mat-small w-full"` (34px compact height).
+- Every `<mat-form-field>` carries `class="fuse-mat-small w-full"` and `floatLabel="always"` (34px compact height) with an inner `<mat-label>`. **Never set `appearance="outline"`** on `<mat-form-field>`.
 - Focus highlights border and label with `var(--fuse-primary)`; errors display `red-600` border and concise validation copy below.
 
 ### Iconography vs. Lottie Media
@@ -256,7 +256,7 @@ To be added in `src/app/shared/components/` during Foundation F3 so all feature 
 
 ### Do:
 - **Do** use `bg-primary`, `text-primary`, `border-primary`, and semantic tokens (`bg-canvas`, `bg-navy-900`, `text-ink`) instead of hardcoded hex values.
-- **Do** apply `class="fuse-mat-small w-full"` to every `<mat-form-field>` without exception.
+- **Do** apply `class="fuse-mat-small w-full"` and `floatLabel="always"` to every `<mat-form-field>` without exception (never use `appearance="outline"`).
 - **Do** use `app-button`, `app-badge`, `app-chip`, `app-dialog`, and `ToastrService` as the exclusive primitives for actions, status pills, modals, and notifications.
 - **Do** render every payment ID, order ID, VA number, API/secret key, UUID, timestamp, and tabular amount in `font-mono text-md`.
 - **Do** provide `dark:` variants for every background, text, and border class inside **AdminPortal**; keep **HostedCheckout** strictly in `.light` mode and mobile-first from `360px`.
@@ -268,4 +268,5 @@ To be added in `src/app/shared/components/` during Foundation F3 so all feature 
 - **Don't** use standard `<mat-icon>text_name</mat-icon>` ligature icons — always use Heroicons `svgIcon`.
 - **Don't** use Lottie animations in navigation menus, buttons, or dense data table rows.
 - **Don't** use arbitrary font-size utilities (`text-[11px]`, `text-[12px]`), arbitrary z-index values, or inline `style="..."` attributes.
+- **Don't** set `appearance="outline"` on `<mat-form-field>` — always rely on Fuse's default `fuse-mat-small` + `floatLabel="always"`.
 - **Don't** modify core files inside `src/@fuse/`.

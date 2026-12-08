@@ -1,37 +1,72 @@
-import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { Injectable, computed, inject } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
+import { FuseNavigationItem } from '@fuse/components/navigation';
+import { AuthService } from 'app/core/auth/auth.service';
+import { AuthPermission } from 'app/core/auth/auth.types';
 import { Navigation } from 'app/core/navigation/navigation.types';
-import { Observable, ReplaySubject, tap } from 'rxjs';
+
+interface SigPayNavItem extends FuseNavigationItem {
+  permission?: AuthPermission;
+}
+
+const ADMIN_NAV_ITEMS: SigPayNavItem[] = [
+  {
+    id: 'dashboard',
+    title: 'Dashboard',
+    type: 'basic',
+    icon: 'heroicons_outline:chart-pie',
+    link: '/admin/dashboard',
+  },
+  {
+    id: 'vendors',
+    title: 'Vendors',
+    type: 'basic',
+    icon: 'heroicons_outline:building-library',
+    link: '/admin/vendors',
+    permission: 'vendors.view',
+  },
+  {
+    id: 'tenants',
+    title: 'Tenants',
+    type: 'basic',
+    icon: 'heroicons_outline:building-office-2',
+    link: '/admin/tenants',
+    permission: 'tenants.view',
+  },
+  {
+    id: 'payments',
+    title: 'Payments',
+    type: 'basic',
+    icon: 'heroicons_outline:credit-card',
+    link: '/admin/payments',
+    permission: 'payments.view',
+  },
+  {
+    id: 'webhooks',
+    title: 'Webhook Deliveries',
+    type: 'basic',
+    icon: 'heroicons_outline:bolt',
+    link: '/admin/webhooks',
+    permission: 'webhooks.view',
+  },
+];
 
 @Injectable({ providedIn: 'root' })
 export class NavigationService {
-    private _httpClient = inject(HttpClient);
-    private _navigation: ReplaySubject<Navigation> =
-        new ReplaySubject<Navigation>(1);
+  private readonly _authService = inject(AuthService);
 
-    // -----------------------------------------------------------------------------------------------------
-    // @ Accessors
-    // -----------------------------------------------------------------------------------------------------
+  readonly navigation = computed<Navigation>(() => {
+    const visibleItems = ADMIN_NAV_ITEMS.filter((item) =>
+      this._authService.hasPermission(item.permission)
+    );
 
-    /**
-     * Getter for navigation
-     */
-    get navigation$(): Observable<Navigation> {
-        return this._navigation.asObservable();
-    }
+    return {
+      compact: visibleItems,
+      default: visibleItems,
+      futuristic: visibleItems,
+      horizontal: visibleItems,
+    };
+  });
 
-    // -----------------------------------------------------------------------------------------------------
-    // @ Public methods
-    // -----------------------------------------------------------------------------------------------------
-
-    /**
-     * Get all navigation data
-     */
-    get(): Observable<Navigation> {
-        return this._httpClient.get<Navigation>('api/common/navigation').pipe(
-            tap((navigation) => {
-                this._navigation.next(navigation);
-            })
-        );
-    }
+  readonly navigation$ = toObservable(this.navigation);
 }

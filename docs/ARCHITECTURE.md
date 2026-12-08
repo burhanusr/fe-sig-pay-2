@@ -12,7 +12,7 @@
 ```text
 src/
 ├── @fuse/                  # Untouched Fuse framework core (except auto-generated user-themes.scss)
-├── environments/           # environment.ts & environment.prod.ts (apiBaseUrl, app metadata) [Foundation F3]
+├── environments/           # environment.ts (prod) & environment.development.ts (dev) with apiUrl
 ├── styles/                 # App-level overrides (styles.scss, splash-screen.css, vendors.scss)
 └── app/
     ├── core/
@@ -27,8 +27,9 @@ src/
     │   └── utils/          # Shared pure utilities (e.g., color.util.ts)
     └── modules/
         ├── auth/           # /sign-in (Login + SVG CAPTCHA + SSO status)
-        ├── admin/          # /admin/* (AdminPortal: dashboard, vendors, tenants, payments, webhooks)
-        └── checkout/       # /checkout/:checkoutToken (Public HostedCheckout)
+        ├── admin/          # /admin/* (per-module: dashboard, vendors, tenants, payments, webhooks — each with *.routes.ts)
+        ├── checkout/       # /checkout/:checkoutToken (Public HostedCheckout)
+        └── error/          # /error/* (error-403, error-404 — each with *.routes.ts)
 public/
 ├── fonts/                  # Inter var
 ├── i18n/                   # en.json, id.json (remove tr.json in F3)
@@ -84,7 +85,7 @@ Follow canonical [GLOSSARY.md](./GLOSSARY.md) naming:
 
 ## 4. API Layer & Contract Alignment
 
-All domain services communicate with `be-sig-pay-2` exclusively through `ApiService` (`src/app/core/api/api.service.ts`) using `environment.apiBaseUrl` + `/api/v1/...`.
+All domain services communicate with `be-sig-pay-2` exclusively through `ApiService` (`src/app/core/api/api.service.ts`) using `environment.apiUrl`.
 
 ### Contract Rules (`be-sig-pay-2/docs/API_CONTRACT.md`)
 - **Success envelope:** `{ success: true, message?: string, data: T }` (unwrapped by `ApiService`).

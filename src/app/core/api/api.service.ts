@@ -39,12 +39,12 @@ export class ApiService {
     params: Record<string, any> = {},
     options: GetOptions = {}
   ): Observable<T> {
-    return this._httpClient.get<ApiData<T>>(url, { params: this.buildHttpParams(params) }).pipe(
-      this.buildDebugTap<ApiData<T>>(url, 'GET DATA', options.debug),
-      this.buildRetryOperator(options.retry),
-      map((response) => this.handleApiResponse(response)),
-      this.buildShareOperator<T>(options.share),
-      catchError((error) => this.handleHttpError(error))
+    return this._httpClient.get<ApiData<T>>(url, { params: this._buildHttpParams(params) }).pipe(
+      this._buildDebugTap<ApiData<T>>(url, 'GET DATA', options.debug),
+      this._buildRetryOperator(options.retry),
+      map((response) => this._handleApiResponse(response)),
+      this._buildShareOperator<T>(options.share),
+      catchError((error) => this._handleHttpError(error))
     );
   }
 
@@ -59,13 +59,13 @@ export class ApiService {
     options: GetOptions = {}
   ): Observable<SimplePaginateResponse<T>> {
     return this._httpClient
-      .get<ApiSimplePaginate<T>>(url, { params: this.buildHttpParams(params) })
+      .get<ApiSimplePaginate<T>>(url, { params: this._buildHttpParams(params) })
       .pipe(
-        this.buildDebugTap<ApiSimplePaginate<T>>(url, 'GET SIMPLE PAGINATE', options.debug),
-        this.buildRetryOperator(options.retry),
-        map((response) => this.handleApiResponse(response)),
-        this.buildShareOperator<SimplePaginateResponse<T>>(options.share),
-        catchError((error) => this.handleHttpError(error))
+        this._buildDebugTap<ApiSimplePaginate<T>>(url, 'GET SIMPLE PAGINATE', options.debug),
+        this._buildRetryOperator(options.retry),
+        map((response) => this._handleApiResponse(response)),
+        this._buildShareOperator<SimplePaginateResponse<T>>(options.share),
+        catchError((error) => this._handleHttpError(error))
       );
   }
 
@@ -80,13 +80,13 @@ export class ApiService {
     options: GetOptions = {}
   ): Observable<PaginatedResponse<T>> {
     return this._httpClient
-      .get<ApiPaginated<T>>(url, { params: this.buildHttpParams(params) })
+      .get<ApiPaginated<T>>(url, { params: this._buildHttpParams(params) })
       .pipe(
-        this.buildDebugTap<ApiPaginated<T>>(url, 'GET PAGINATED', options.debug),
-        this.buildRetryOperator(options.retry),
-        map((response) => this.handleApiResponse(response)),
-        this.buildShareOperator<PaginatedResponse<T>>(options.share),
-        catchError((error) => this.handleHttpError(error))
+        this._buildDebugTap<ApiPaginated<T>>(url, 'GET PAGINATED', options.debug),
+        this._buildRetryOperator(options.retry),
+        map((response) => this._handleApiResponse(response)),
+        this._buildShareOperator<PaginatedResponse<T>>(options.share),
+        catchError((error) => this._handleHttpError(error))
       );
   }
 
@@ -97,10 +97,10 @@ export class ApiService {
    */
   postData<T>(url: string, body: any, params: Record<string, any> = {}): Observable<T> {
     return this._httpClient
-      .post<ApiData<T>>(url, body, { params: this.buildHttpParams(params) })
+      .post<ApiData<T>>(url, body, { params: this._buildHttpParams(params) })
       .pipe(
-        map((response) => this.handleApiResponse(response)),
-        catchError((error) => this.handleHttpError(error))
+        map((response) => this._handleApiResponse(response)),
+        catchError((error) => this._handleHttpError(error))
       );
   }
 
@@ -110,10 +110,10 @@ export class ApiService {
    */
   putData<T>(url: string, body: any, params: Record<string, any> = {}): Observable<T> {
     return this._httpClient
-      .put<ApiData<T>>(url, body, { params: this.buildHttpParams(params) })
+      .put<ApiData<T>>(url, body, { params: this._buildHttpParams(params) })
       .pipe(
-        map((response) => this.handleApiResponse(response)),
-        catchError((error) => this.handleHttpError(error))
+        map((response) => this._handleApiResponse(response)),
+        catchError((error) => this._handleHttpError(error))
       );
   }
 
@@ -123,10 +123,10 @@ export class ApiService {
    */
   patchData<T>(url: string, body: any, params: Record<string, any> = {}): Observable<T> {
     return this._httpClient
-      .patch<ApiData<T>>(url, body, { params: this.buildHttpParams(params) })
+      .patch<ApiData<T>>(url, body, { params: this._buildHttpParams(params) })
       .pipe(
-        map((response) => this.handleApiResponse(response)),
-        catchError((error) => this.handleHttpError(error))
+        map((response) => this._handleApiResponse(response)),
+        catchError((error) => this._handleHttpError(error))
       );
   }
 
@@ -136,10 +136,10 @@ export class ApiService {
    */
   deleteData(url: string, params: Record<string, any> = {}): Observable<void> {
     return this._httpClient
-      .delete<ApiData<void>>(url, { params: this.buildHttpParams(params) })
+      .delete<ApiData<void>>(url, { params: this._buildHttpParams(params) })
       .pipe(
-        map((response) => this.handleApiResponse(response)),
-        catchError((error) => this.handleHttpError(error))
+        map((response) => this._handleApiResponse(response)),
+        catchError((error) => this._handleHttpError(error))
       );
   }
 
@@ -153,7 +153,7 @@ export class ApiService {
    * 4xx responses (401, 403, 404, 422, etc.) are never retried because
    * repeating the same request will not change the outcome.
    */
-  private buildRetryOperator(retryCount?: number): OperatorFunction<any, any> {
+  private _buildRetryOperator(retryCount?: number): OperatorFunction<any, any> {
     return retry({
       count: retryCount ?? 1,
       delay: (error: HttpErrorResponse) => {
@@ -165,11 +165,11 @@ export class ApiService {
     });
   }
 
-  private buildDebugTap<T>(url: string, label: string, debug?: boolean): OperatorFunction<T, T> {
+  private _buildDebugTap<T>(url: string, label: string, debug?: boolean): OperatorFunction<T, T> {
     return debug ? tap((res: T) => console.log(`[${label}] ${url}`, res)) : tap(() => {});
   }
 
-  private buildShareOperator<T>(share?: boolean): OperatorFunction<T, T> {
+  private _buildShareOperator<T>(share?: boolean): OperatorFunction<T, T> {
     return share ? shareReplay<T>(1) : tap(() => {});
   }
 
@@ -177,7 +177,7 @@ export class ApiService {
    * Helper to build query parameters
    * @returns HttpParams - An Angular HttpParams object with all valid query parameters. Skips null/undefined/empty-string values (except numeric 0). Arrays are appended as `key[]=item` pairs for each non-empty item. Single values are set via `key=value.toString()`.
    */
-  private buildHttpParams(params: Record<string, any>): HttpParams {
+  private _buildHttpParams(params: Record<string, any>): HttpParams {
     let httpParams = new HttpParams();
 
     Object.keys(params).forEach((key) => {
@@ -208,14 +208,14 @@ export class ApiService {
    * Handle API business response (success: true/false)
    * @returns T - If `response.success === true`, returns the unwrapped `response.data` payload directly. If `success === false`, throws an error object containing: `message`, `errors` (field-level validation map), `error_code`, `isBusinessError: true`, and `originalResponse`.
    */
-  private handleApiResponse<T>(response: ApiResponseWrapper<T>): T {
+  private _handleApiResponse<T>(response: ApiResponseWrapper<T>): T {
     if (response.success) {
       return response.data;
     }
     throw {
       message: response.message || 'Operation failed',
       errors: response.errors || {},
-      error_code: response.error_code,
+      errorCode: response.errorCode,
       isBusinessError: true,
       originalResponse: response,
     } as ApiError;
@@ -223,9 +223,9 @@ export class ApiService {
 
   /**
    * Handle HTTP level errors
-   * @returns Observable<never> - Returns `throwError` (never completes, always errors) with a structured error object containing: `message` (human-readable description based on status code), `status` (HTTP status code), `errors` (validation errors map if any), `error_code`, `isHttpError: true`, and `originalError` (the raw HttpErrorResponse). Status-specific messages for 0/401/403/404/422/5xx are mapped automatically.
+   * @returns Observable<never> - Returns `throwError` (never completes, always errors) with a structured error object containing: `message` (human-readable description based on status code), `status` (HTTP status code), `errors` (validation errors map if any), `errorCode`, `isHttpError: true`, and `originalError` (the raw HttpErrorResponse). Status-specific messages for 0/401/403/404/422/5xx are mapped automatically.
    */
-  private handleHttpError(error: HttpErrorResponse): Observable<never> {
+  private _handleHttpError(error: HttpErrorResponse): Observable<never> {
     const errorBody = error.error;
     const isObjectPayload = errorBody && typeof errorBody === 'object';
 
@@ -265,9 +265,10 @@ export class ApiService {
       }
     }
 
-    const validationErrors =
-      (isObjectPayload ? errorBody.validation_errors || errorBody.errors : undefined) || {};
-    const errorCode = isObjectPayload ? errorBody.error_code || errorBody.errorCode : undefined;
+    const validationErrors = isObjectPayload
+      ? errorBody.validationErrors || errorBody.validation_errors || errorBody.errors || {}
+      : {};
+    const errorCode = isObjectPayload ? errorBody.errorCode || errorBody.error_code : undefined;
     const type = isObjectPayload ? errorBody.type : undefined;
     const requestId = isObjectPayload ? errorBody.requestId : undefined;
     const timestamp = isObjectPayload ? errorBody.timestamp : undefined;
@@ -280,9 +281,11 @@ export class ApiService {
           type,
           status: error.status,
           errors: validationErrors,
-          validation_errors: isObjectPayload ? errorBody.validation_errors : undefined,
+          validationErrors: isObjectPayload
+            ? errorBody.validationErrors || errorBody.validation_errors
+            : undefined,
           details,
-          error_code: errorCode,
+          errorCode,
           requestId,
           timestamp,
           isHttpError: true,

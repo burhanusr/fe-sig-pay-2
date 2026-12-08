@@ -1,0 +1,97 @@
+{
+    "welcome-back": "Selamat datang kembali",
+    "common": {
+        "save": "Simpan",
+        "cancel": "Batal",
+        "create": "Buat",
+        "edit": "Ubah",
+        "delete": "Hapus",
+        "retry": "Coba Lagi",
+        "sync": "Sinkronkan",
+        "copy": "Salin",
+        "copied": "Tersalin",
+        "search": "Cari",
+        "reset": "Reset",
+        "refresh": "Muat Ulang",
+        "loading": "Memuat...",
+        "noData": "Tidak ada data",
+        "actions": "Aksi",
+        "previous": "Sebelumnya",
+        "next": "Berikutnya",
+        "showing": "Menampilkan {{from}}–{{to}} dari {{total}}"
+    },
+    "environment": {
+        "sandbox": "Sandbox",
+        "production": "Production"
+    },
+    "status": {
+        "PENDING": "Menunggu",
+        "PAID": "Lunas",
+        "FAILED": "Gagal",
+        "EXPIRED": "Kedaluwarsa",
+        "CANCELLED": "Dibatalkan",
+        "SUPERSEDED": "Digantikan",
+        "SUCCESS": "Berhasil",
+        "DUPLICATE_PAYMENT": "Pembayaran Ganda",
+        "LATE_PAYMENT": "Pembayaran Terlambat",
+        "ACTIVE": "Aktif",
+        "INACTIVE": "Nonaktif"
+    },
+    "errors": {
+        "unexpected": "Terjadi kesalahan yang tidak terduga.",
+        "network": "Tidak dapat terhubung ke server.",
+        "unauthorized": "Sesi Anda telah berakhir. Silakan masuk kembali.",
+        "forbidden": "Anda tidak memiliki izin untuk melakukan tindakan ini.",
+        "notFound": "Data yang diminta tidak ditemukan.",
+        "validation": "Periksa kembali kolom yang ditandai."
+    },
+    "nav": {
+        "dashboard": "Dasbor",
+        "vendors": "Vendor",
+        "tenants": "Tenant",
+        "payments": "Pembayaran",
+        "webhooks": "Pengiriman Webhook",
+        "signOut": "Keluar"
+    },
+    "checkout": {
+        "title": "Pembayaran SIG Pay",
+        "selectMethod": "Pilih Metode Pembayaran",
+        "switchChannel": "Ganti Saluran Pembayaran",
+        "expiresAt": "Berlaku hingga",
+        "sandboxNotice": "Mode Sandbox — Tidak ada dana nyata yang dipotong."
+    },
+    "auth": {
+        "brandSubtitle": "Pusat Kontrol Admin",
+        "brandTitle": "Payment Gateway Multi-Tenant",
+        "brandDescription": "Orkestrasi pembayaran terpusat yang menghubungkan aplikasi internal SIG ke penyedia pembayaran melalui satu kontrak aman dan pengiriman webhook real-time.",
+        "version": "Versi",
+        "signInTitle": "Masuk ke Konsol",
+        "signInSubtitle": "Masukkan kredensial Anda dan lengkapi CAPTCHA keamanan",
+        "emailLabel": "Alamat Email",
+        "emailRequired": "Alamat email wajib diisi",
+        "emailInvalid": "Masukkan alamat email yang valid",
+        "passwordLabel": "Kata Sandi",
+        "passwordRequired": "Kata sandi wajib diisi",
+        "captchaLabel": "CAPTCHA Keamanan",
+        "refreshCaptcha": "Muat Ulang",
+        "captchaPlaceholder": "Masukkan 5 karakter",
+        "captchaRequired": "Kode CAPTCHA wajib diisi",
+        "signInButton": "Masuk dengan Aman",
+        "signInWithSso": "Masuk dengan SSO Perusahaan",
+        "errors": {
+            "invalidCaptcha": "CAPTCHA tidak valid atau kedaluwarsa. Silakan coba lagi.",
+            "invalidCredentials": "Email atau kata sandi salah.",
+            "tooManyAttempts": "Terlalu banyak percobaan gagal. Silakan tunggu 5 menit.",
+            "accountInactive": "Akun Anda nonaktif. Hubungi administrator."
+        }
+    },
+    "forbidden": {
+        "title": "Akses Ditolak",
+        "description": "Anda tidak memiliki izin untuk membuka halaman ini.",
+        "backToDashboard": "Kembali ke Dasbor"
+    },
+    "notFound": {
+        "title": "Halaman Tidak Ditemukan",
+        "description": "Halaman yang Anda cari tidak ditemukan."
+    }
+}

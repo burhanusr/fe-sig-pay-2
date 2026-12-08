@@ -1,5 +1,97 @@
 {
     "welcome-back": "Welcome back",
-    "Project": "Project",
-    "Analytics": "Analytics"
+    "common": {
+        "save": "Save",
+        "cancel": "Cancel",
+        "create": "Create",
+        "edit": "Edit",
+        "delete": "Delete",
+        "retry": "Retry",
+        "sync": "Sync",
+        "copy": "Copy",
+        "copied": "Copied",
+        "search": "Search",
+        "reset": "Reset",
+        "refresh": "Refresh",
+        "loading": "Loading...",
+        "noData": "No data available",
+        "actions": "Actions",
+        "previous": "Previous",
+        "next": "Next",
+        "showing": "Showing {{from}}–{{to}} of {{total}}"
+    },
+    "environment": {
+        "sandbox": "Sandbox",
+        "production": "Production"
+    },
+    "status": {
+        "PENDING": "Pending",
+        "PAID": "Paid",
+        "FAILED": "Failed",
+        "EXPIRED": "Expired",
+        "CANCELLED": "Cancelled",
+        "SUPERSEDED": "Superseded",
+        "SUCCESS": "Success",
+        "DUPLICATE_PAYMENT": "Duplicate Payment",
+        "LATE_PAYMENT": "Late Payment",
+        "ACTIVE": "Active",
+        "INACTIVE": "Inactive"
+    },
+    "errors": {
+        "unexpected": "An unexpected error occurred.",
+        "network": "Unable to connect to the server.",
+        "unauthorized": "Your session has expired. Please sign in again.",
+        "forbidden": "You do not have permission to perform this action.",
+        "notFound": "The requested resource was not found.",
+        "validation": "Please check the highlighted fields."
+    },
+    "nav": {
+        "dashboard": "Dashboard",
+        "vendors": "Vendors",
+        "tenants": "Tenants",
+        "payments": "Payments",
+        "webhooks": "Webhook Deliveries",
+        "signOut": "Sign out"
+    },
+    "checkout": {
+        "title": "SIG Pay Checkout",
+        "selectMethod": "Select Payment Method",
+        "switchChannel": "Change Payment Channel",
+        "expiresAt": "Expires at",
+        "sandboxNotice": "Sandbox Mode — No real money is charged."
+    },
+    "auth": {
+        "brandSubtitle": "Admin Control Center",
+        "brandTitle": "Multi-Tenant Payment Gateway",
+        "brandDescription": "Centralized payment orchestration connecting internal SIG applications to payment gateways through a single secure contract and real-time webhook delivery.",
+        "version": "Version",
+        "signInTitle": "Sign In to Console",
+        "signInSubtitle": "Enter your credentials and complete the security CAPTCHA",
+        "emailLabel": "Email Address",
+        "emailRequired": "Email address is required",
+        "emailInvalid": "Please enter a valid email address",
+        "passwordLabel": "Password",
+        "passwordRequired": "Password is required",
+        "captchaLabel": "Security CAPTCHA",
+        "refreshCaptcha": "Refresh",
+        "captchaPlaceholder": "Enter 5-char code",
+        "captchaRequired": "CAPTCHA code is required",
+        "signInButton": "Sign In Securely",
+        "signInWithSso": "Sign In with Enterprise SSO",
+        "errors": {
+            "invalidCaptcha": "Invalid or expired CAPTCHA. Please try again.",
+            "invalidCredentials": "Invalid email or password.",
+            "tooManyAttempts": "Too many failed attempts. Please wait 5 minutes.",
+            "accountInactive": "Your account is inactive. Contact an administrator."
+        }
+    },
+    "forbidden": {
+        "title": "Access Denied",
+        "description": "You do not have permission to view this page.",
+        "backToDashboard": "Back to Dashboard"
+    },
+    "notFound": {
+        "title": "Page Not Found",
+        "description": "The page you requested could not be found."
+    }
 }

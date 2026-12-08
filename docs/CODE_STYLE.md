@@ -89,16 +89,41 @@ This code style applies to the `fe-sig-pay-2` frontend project (Angular 19 + Fus
 ## 4. Forms & API Communication
 
 1. **Reactive Forms Only:** Always use strongly typed Reactive Forms (`NonNullableFormBuilder` / `FormBuilder`, `FormGroup`, `FormControl`). NEVER use template-driven forms (`[(ngModel)]`).
-2. **ApiService Exclusively:** Never inject `HttpClient` directly in domain/feature services. Always inject and use `ApiService` from `app/core/api`:
+2. **Material Form Fields (`fuse-mat-small` + `floatLabel="always"`):** Every `<mat-form-field>` MUST use `class="fuse-mat-small w-full"` and `floatLabel="always"` with an inner `<mat-label>` (and optional `subscriptSizing="dynamic"` for compact inline fields). **NEVER set `appearance="outline"`** on `<mat-form-field>` — Fuse styles default Material form fields globally via `fuse-mat-small`.
+
+   ```html
+   <!-- Good -->
+   <mat-form-field class="fuse-mat-small w-full" floatLabel="always">
+     <mat-label>Email Address</mat-label>
+     <input
+       id="email"
+       matInput
+       type="email"
+       [formControl]="signInForm.controls.email"
+       placeholder="admin@siglab.co.id"
+       autocomplete="email"
+     />
+     @if (signInForm.controls.email.hasError('required') && signInForm.controls.email.touched) {
+       <mat-error>Email address is required</mat-error>
+     }
+   </mat-form-field>
+
+   <!-- Bad: Do NOT use appearance="outline" or omit floatLabel="always" -->
+   <mat-form-field appearance="outline" class="fuse-mat-small w-full">
+     ...
+   </mat-form-field>
+   ```
+
+3. **ApiService Exclusively:** Never inject `HttpClient` directly in domain/feature services. Always inject and use `ApiService` from `app/core/api`:
    - `getPaginated<T[]>(url, params)`
    - `getData<T>(url, params)`
    - `postData<T>(url, body)`
    - `putData<T>(url, body)`
    - `patchData<T>(url, body)`
    - `deleteData(url)`
-3. **Pagination & Query Contract:** All paginated list queries MUST use `be-sig-pay-2` strict `camelCase` query keys: `page`, `perPage`, `search`, `sortField`, `sortDirection`, plus module-specific filters (never `pageSize`).
-4. **Status Mutations:** All status changes (activate/deactivate **Vendor**, **VendorAccount**, **PaymentMethod**, **PaymentChannel**, **VendorChannel**, **Tenant**) MUST use HTTP `PUT` via `this._apiService.putData(`${url}/status`, { isActive })`.
-5. **Error Handling:** Read structured backend errors via `ApiError` (`errorCode`, `message`, `validationErrors`, `requestId`, `status`) matching `be-sig-pay-2`'s `ApiExceptionHandler` envelope. Surface field-level `validationErrors` on the corresponding Reactive Form controls and general errors via `ToastrService`.
+4. **Pagination & Query Contract:** All paginated list queries MUST use `be-sig-pay-2` strict `camelCase` query keys: `page`, `perPage`, `search`, `sortField`, `sortDirection`, plus module-specific filters (never `pageSize`).
+5. **Status Mutations:** All status changes (activate/deactivate **Vendor**, **VendorAccount**, **PaymentMethod**, **PaymentChannel**, **VendorChannel**, **Tenant**) MUST use HTTP `PUT` via `this._apiService.putData(`${url}/status`, { isActive })`.
+6. **Error Handling:** Read structured backend errors via `ApiError` (`errorCode`, `message`, `validationErrors`, `requestId`, `status`) matching `be-sig-pay-2`'s `ApiExceptionHandler` envelope. Surface field-level `validationErrors` on the corresponding Reactive Form controls and general errors via `ToastrService`.
 
 ## 5. Security & Testing Hygiene
 

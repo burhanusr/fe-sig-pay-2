@@ -3,9 +3,11 @@
 /*  @ Styles from this file will override 'vendors.scss' and Fuse's base styles.
 /* ----------------------------------------------------------------------------------------------------- */
 
+@use './components/form-field.scss';
+
 body.light,
 .light,
 .dark .light {
-    --fuse-bg-default: #F8FAFC;
-    --fuse-bg-default-rgb: 248, 250, 252;
+  --fuse-bg-default: #f8fafc;
+  --fuse-bg-default-rgb: 248, 250, 252;
 }

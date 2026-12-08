@@ -10,7 +10,7 @@ export interface ApiResponseWrapper<T = unknown> {
   message: string;
   data: T; // Always present, type depends on context
   errors?: Record<string, string[]>; // Present when success: false
-  error_code?: string; // Optional but recommended for error identification
+  errorCode?: string; // Optional but recommended for error identification
 }
 
 export interface ApiValidationErrorItem {
@@ -21,10 +21,11 @@ export interface ApiValidationErrorItem {
 export interface ApiErrorResponse {
   type?: string;
   status?: number;
+  errorCode?: string;
   message: string;
   timestamp?: string;
   requestId?: string;
-  validation_errors?: ApiValidationErrorItem[];
+  validationErrors?: ApiValidationErrorItem[];
   details?: Record<string, unknown>;
   debug?: Record<string, unknown>;
 }
@@ -33,11 +34,11 @@ export interface ApiError {
   message: string;
   type?: string;
   errors?: Record<string, string[]> | ApiValidationErrorItem[];
-  validation_errors?: ApiValidationErrorItem[];
+  validationErrors?: ApiValidationErrorItem[];
   details?: Record<string, unknown>;
   requestId?: string;
   timestamp?: string;
-  error_code?: string;
+  errorCode?: string;
   status?: number;
   isBusinessError?: boolean;
   isHttpError?: boolean;
@@ -95,7 +96,7 @@ export type ApiPaginated<T> = ApiResponseWrapper<PaginatedResponse<T>>;
 // =========================================================================
 export interface BaseQueryParams {
   page: number;
-  pageSize: number;
+  perPage: number;
   search?: string;
   sortField?: string;
   sortDirection?: 'asc' | 'desc' | '';
