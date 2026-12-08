@@ -1,0 +1,107 @@
+<div class="space-y-4">
+  <app-data-toolbar
+    searchPlaceholder="Search vendor name or code..."
+    [showReset]="showReset()"
+    (searchChange)="onSearchChange($event)"
+    (resetClicked)="onReset()"
+    (refresh)="onRefresh()"
+  >
+    <mat-form-field
+      class="fuse-mat-small w-40"
+      floatLabel="always"
+      subscriptSizing="dynamic"
+    >
+      <mat-label>Status</mat-label>
+      <mat-select
+        [formControl]="isActiveFilter"
+        (selectionChange)="onStatusFilterChange()"
+      >
+        <mat-option value="all">All Statuses</mat-option>
+        <mat-option value="active">Active</mat-option>
+        <mat-option value="inactive">Inactive</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </app-data-toolbar>
+
+  @if (error()) {
+    <div
+      class="border-danger-200 bg-danger-50 text-danger-800 dark:border-danger-900/50 dark:bg-danger-950/40 dark:text-danger-200 flex items-center justify-between rounded-xl border px-4 py-3 text-sm"
+    >
+      <span>{{ error() }}</span>
+      <app-button
+        size="sm"
+        variant="outline"
+        color="danger"
+        (clicked)="onRefresh()"
+      >
+        Retry
+      </app-button>
+    </div>
+  }
+
+  <app-data-table
+    [columns]="columns"
+    [rows]="rows()"
+    [pagination]="pagination()"
+    [loading]="loading()"
+    [sortField]="sortField()"
+    [sortDirection]="sortDirection()"
+    [rowClickable]="true"
+    emptyTitle="No vendors found"
+    emptyDescription="No payment gateway vendors match your current search or status filter."
+    (sortChange)="onSortChange($event)"
+    (pageChange)="onPageChange($event)"
+    (rowClick)="openDetail($event)"
+  >
+    <ng-template appDataTableCell="code" let-row>
+      <span class="text-default font-mono text-md font-medium">
+        {{ row.code }}
+      </span>
+    </ng-template>
+
+    <ng-template appDataTableCell="name" let-row>
+      <span class="text-default text-sm font-semibold lg:text-md">
+        {{ row.name }}
+      </span>
+    </ng-template>
+
+    <ng-template appDataTableCell="vendorAccountsCount" let-row>
+      <button
+        type="button"
+        class="dark:hover:bg-primary-950/40 inline-flex items-center gap-1 rounded-md px-2 py-1 font-mono text-sm font-medium tabular-nums text-primary-700 hover:bg-primary-50 dark:text-primary-300"
+        (click)="navigateToAccounts(row, $event)"
+      >
+        {{ row.vendorAccountsCount ?? 0 }} accounts
+      </button>
+    </ng-template>
+
+    <ng-template appDataTableCell="vendorChannelsCount" let-row>
+      <button
+        type="button"
+        class="dark:hover:bg-primary-950/40 inline-flex items-center gap-1 rounded-md px-2 py-1 font-mono text-sm font-medium tabular-nums text-primary-700 hover:bg-primary-50 dark:text-primary-300"
+        (click)="navigateToChannels(row, $event)"
+      >
+        {{ row.vendorChannelsCount ?? 0 }} channels
+      </button>
+    </ng-template>
+
+    <ng-template appDataTableCell="isActive" let-row>
+      <app-badge [color]="row.isActive ? 'success' : 'danger'">
+        {{ row.isActive ? 'Active' : 'Inactive' }}
+      </app-badge>
+    </ng-template>
+
+    <ng-template appDataTableCell="actions" let-row>
+      <div class="flex items-center justify-end gap-2">
+        <app-button
+          size="xs"
+          variant="ghost"
+          color="neutral"
+          (clicked)="openDetail(row); $event.stopPropagation()"
+        >
+          Details
+        </app-button>
+      </div>
+    </ng-template>
+  </app-data-table>
+</div>

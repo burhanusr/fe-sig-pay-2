@@ -6,6 +6,7 @@ export default defineConfig({
         alias: {
             app: path.resolve(__dirname, 'src/app'),
             '@fuse': path.resolve(__dirname, 'src/@fuse'),
+            environments: path.resolve(__dirname, 'src/environments'),
         },
     },
     test: {
@@ -15,6 +16,7 @@ export default defineConfig({
         include: [
             'src/app/core/api/**/*.spec.ts',
             'src/app/core/auth/**/*.spec.ts',
+            'src/app/modules/admin/**/*.spec.ts',
             'src/app/modules/auth/**/*.spec.ts',
             'src/app/shared/**/*.spec.ts',
         ],

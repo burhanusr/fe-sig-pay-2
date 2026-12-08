@@ -1,0 +1,238 @@
+<app-dialog
+  [title]="isEditMode ? 'Edit Tenant' : 'Add Tenant'"
+  [actions]="actions()"
+>
+  <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-6">
+    <!-- Section 1: General -->
+    <section class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-gray-900 dark:text-white">
+          General
+        </h3>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <mat-form-field class="fuse-mat-small w-full" floatLabel="always">
+          <mat-label>Tenant Name</mat-label>
+          <input
+            matInput
+            type="text"
+            [formControl]="form.controls.name"
+            placeholder="e.g. SIG Store"
+            maxlength="150"
+          />
+          @if (
+            form.controls.name.hasError('required') &&
+            form.controls.name.touched
+          ) {
+            <mat-error>Tenant name is required</mat-error>
+          } @else if (
+            form.controls.name.hasError('maxlength') &&
+            form.controls.name.touched
+          ) {
+            <mat-error>Tenant name must not exceed 150 characters</mat-error>
+          } @else if (form.controls.name.hasError('serverError')) {
+            <mat-error>{{
+              form.controls.name.getError('serverError')
+            }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field class="fuse-mat-small w-full" floatLabel="always">
+          <mat-label>App ID (Slug)</mat-label>
+          <input
+            matInput
+            type="text"
+            [formControl]="form.controls.appId"
+            placeholder="e.g. sig-store"
+            [readonly]="isEditMode"
+          />
+          @if (isEditMode) {
+            <mat-hint>App ID is immutable after creation</mat-hint>
+          } @else {
+            <mat-hint>Lowercase letters, numbers, and hyphens only</mat-hint>
+          }
+          @if (
+            form.controls.appId.hasError('required') &&
+            form.controls.appId.touched
+          ) {
+            <mat-error>App ID is required</mat-error>
+          } @else if (
+            form.controls.appId.hasError('pattern') &&
+            form.controls.appId.touched
+          ) {
+            <mat-error
+              >Use lowercase letters, numbers, and hyphens only</mat-error
+            >
+          } @else if (form.controls.appId.hasError('serverError')) {
+            <mat-error>{{
+              form.controls.appId.getError('serverError')
+            }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+    </section>
+
+    <!-- Section 2: Sandbox Configuration -->
+    <section
+      class="space-y-4 rounded-xl border border-amber-200 bg-amber-50/40 p-4 dark:border-amber-900/40 dark:bg-amber-950/15"
+    >
+      <div class="flex items-center gap-2">
+        <span
+          class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold tracking-wide text-amber-800 dark:bg-amber-900/60 dark:text-amber-200"
+        >
+          SANDBOX
+        </span>
+        <h3 class="text-sm font-semibold text-gray-900 dark:text-white">
+          Sandbox Configuration
+        </h3>
+      </div>
+
+      <mat-form-field class="fuse-mat-small w-full" floatLabel="always">
+        <mat-label>Sandbox Vendor Account</mat-label>
+        <mat-select [formControl]="form.controls.sandboxVendorAccountId">
+          <mat-option [value]="null">None / Unassigned</mat-option>
+          @for (option of sandboxOptions(); track option.id) {
+            <mat-option [value]="option.id">
+              {{ option.name }} ({{ option.code }})
+              @if (!option.isActive) {
+                (Inactive)
+              }
+            </mat-option>
+          }
+        </mat-select>
+        @if (form.controls.sandboxVendorAccountId.hasError('serverError')) {
+          <mat-error>
+            {{ form.controls.sandboxVendorAccountId.getError('serverError') }}
+          </mat-error>
+        }
+      </mat-form-field>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <mat-form-field class="fuse-mat-small w-full" floatLabel="always">
+          <mat-label>Sandbox Webhook URL</mat-label>
+          <input
+            matInput
+            type="url"
+            [formControl]="form.controls.sandboxWebhookUrl"
+            placeholder="https://sandbox.example.com/webhooks/sigpay"
+          />
+          @if (
+            form.controls.sandboxWebhookUrl.hasError('pattern') &&
+            form.controls.sandboxWebhookUrl.touched
+          ) {
+            <mat-error>Enter a valid http:// or https:// URL</mat-error>
+          } @else if (form.controls.sandboxWebhookUrl.hasError('serverError')) {
+            <mat-error>
+              {{ form.controls.sandboxWebhookUrl.getError('serverError') }}
+            </mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field class="fuse-mat-small w-full" floatLabel="always">
+          <mat-label>Sandbox Default Redirect URL</mat-label>
+          <input
+            matInput
+            type="url"
+            [formControl]="form.controls.sandboxDefaultRedirectUrl"
+            placeholder="https://sandbox.example.com/payment/return"
+          />
+          @if (
+            form.controls.sandboxDefaultRedirectUrl.hasError('pattern') &&
+            form.controls.sandboxDefaultRedirectUrl.touched
+          ) {
+            <mat-error>Enter a valid http:// or https:// URL</mat-error>
+          } @else if (
+            form.controls.sandboxDefaultRedirectUrl.hasError('serverError')
+          ) {
+            <mat-error>
+              {{
+                form.controls.sandboxDefaultRedirectUrl.getError('serverError')
+              }}
+            </mat-error>
+          }
+        </mat-form-field>
+      </div>
+    </section>
+
+    <!-- Section 3: Production Configuration -->
+    <section
+      class="dark:bg-primary-950/15 space-y-4 rounded-xl border border-primary-200 bg-primary-50/30 p-4 dark:border-primary-900/40"
+    >
+      <div class="flex items-center gap-2">
+        <span
+          class="inline-flex items-center rounded-full bg-primary-100 px-2.5 py-0.5 text-xs font-semibold tracking-wide text-primary-800 dark:bg-primary-900/60 dark:text-primary-200"
+        >
+          PRODUCTION
+        </span>
+        <h3 class="text-sm font-semibold text-gray-900 dark:text-white">
+          Production Configuration
+        </h3>
+      </div>
+
+      <mat-form-field class="fuse-mat-small w-full" floatLabel="always">
+        <mat-label>Production Vendor Account</mat-label>
+        <mat-select [formControl]="form.controls.prodVendorAccountId">
+          <mat-option [value]="null">None / Unassigned</mat-option>
+          @for (option of prodOptions(); track option.id) {
+            <mat-option [value]="option.id">
+              {{ option.name }} ({{ option.code }})
+              @if (!option.isActive) {
+                (Inactive)
+              }
+            </mat-option>
+          }
+        </mat-select>
+        @if (form.controls.prodVendorAccountId.hasError('serverError')) {
+          <mat-error>
+            {{ form.controls.prodVendorAccountId.getError('serverError') }}
+          </mat-error>
+        }
+      </mat-form-field>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <mat-form-field class="fuse-mat-small w-full" floatLabel="always">
+          <mat-label>Production Webhook URL</mat-label>
+          <input
+            matInput
+            type="url"
+            [formControl]="form.controls.prodWebhookUrl"
+            placeholder="https://app.example.com/webhooks/sigpay"
+          />
+          @if (
+            form.controls.prodWebhookUrl.hasError('pattern') &&
+            form.controls.prodWebhookUrl.touched
+          ) {
+            <mat-error>Enter a valid http:// or https:// URL</mat-error>
+          } @else if (form.controls.prodWebhookUrl.hasError('serverError')) {
+            <mat-error>
+              {{ form.controls.prodWebhookUrl.getError('serverError') }}
+            </mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field class="fuse-mat-small w-full" floatLabel="always">
+          <mat-label>Production Default Redirect URL</mat-label>
+          <input
+            matInput
+            type="url"
+            [formControl]="form.controls.prodDefaultRedirectUrl"
+            placeholder="https://app.example.com/payment/return"
+          />
+          @if (
+            form.controls.prodDefaultRedirectUrl.hasError('pattern') &&
+            form.controls.prodDefaultRedirectUrl.touched
+          ) {
+            <mat-error>Enter a valid http:// or https:// URL</mat-error>
+          } @else if (
+            form.controls.prodDefaultRedirectUrl.hasError('serverError')
+          ) {
+            <mat-error>
+              {{ form.controls.prodDefaultRedirectUrl.getError('serverError') }}
+            </mat-error>
+          }
+        </mat-form-field>
+      </div>
+    </section>
+  </form>
+</app-dialog>

@@ -1,10 +1,119 @@
-<app-page-header
-  title="Tenants"
-  subtitle="Internal SIG applications, environment bindings, & key rotation"
-></app-page-header>
+<div class="flex flex-col gap-6 p-6 sm:p-8">
+  <app-page-header
+    title="Tenants"
+    subtitle="Manage internal applications, Sandbox & Production vendor bindings, and API credentials."
+  >
+    @if (canManage()) {
+      <app-button
+        variant="primary"
+        label="Add Tenant"
+        icon="heroicons_outline:plus"
+        (clicked)="openCreateDialog()"
+      />
+    }
+  </app-page-header>
 
-<app-card>
-  <p class="text-secondary text-sm">
-    Tenant management &amp; key rotation will be implemented in Module 4.
-  </p>
-</app-card>
+  <app-data-toolbar
+    searchPlaceholder="Search by name or appId..."
+    (searchChange)="onSearchChange($event)"
+  >
+    <mat-form-field
+      class="fuse-mat-small w-44"
+      floatLabel="always"
+      subscriptSizing="dynamic"
+    >
+      <mat-label>Status</mat-label>
+      <mat-select [formControl]="statusFilterControl">
+        <mat-option value="all">All Statuses</mat-option>
+        <mat-option value="active">Active</mat-option>
+        <mat-option value="inactive">Inactive</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </app-data-toolbar>
+
+  <app-data-table
+    [columns]="columns()"
+    [rows]="tenants()"
+    [loading]="loading()"
+    [pagination]="pagination()"
+    emptyTitle="No tenants found"
+    emptyDescription="Try adjusting your search or status filter."
+    (pageChange)="onPageChange($event)"
+    (sortChange)="onSortChange($event)"
+  >
+    <ng-template #rowTemplate let-tenant>
+      <td class="px-4 py-3 text-sm font-medium text-gray-900 dark:text-white">
+        {{ tenant.name }}
+      </td>
+      <td class="px-4 py-3 font-mono text-md text-gray-700 dark:text-gray-200">
+        {{ tenant.appId }}
+      </td>
+      <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
+        @if (tenant.sandboxVendorAccount; as va) {
+          <span>{{ va.name }}</span>
+          <span class="ml-1 font-mono text-xs text-gray-500 dark:text-gray-400">
+            ({{ va.code }})
+          </span>
+        } @else {
+          <span class="text-gray-400 dark:text-gray-500">Unassigned</span>
+        }
+      </td>
+      <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
+        @if (tenant.prodVendorAccount; as va) {
+          <span>{{ va.name }}</span>
+          <span class="ml-1 font-mono text-xs text-gray-500 dark:text-gray-400">
+            ({{ va.code }})
+          </span>
+        } @else {
+          <span class="text-gray-400 dark:text-gray-500">Unassigned</span>
+        }
+      </td>
+      <td class="px-4 py-3">
+        @if (tenant.isActive) {
+          <app-badge label="Active" variant="success" />
+        } @else {
+          <app-badge label="Inactive" variant="danger" />
+        }
+      </td>
+      <td class="px-4 py-3 text-right">
+        <div class="inline-flex items-center justify-end gap-2">
+          <app-button
+            variant="secondary"
+            size="sm"
+            label="View Detail"
+            (clicked)="openDetailDialog(tenant)"
+          />
+          @if (canManage()) {
+            <app-button
+              variant="secondary"
+              size="sm"
+              label="Edit"
+              (clicked)="openEditDialog(tenant)"
+            />
+            <app-button
+              variant="secondary"
+              size="sm"
+              label="Rotate Keys"
+              (clicked)="openRotateKeysDialog(tenant)"
+            />
+            @if (tenant.isActive) {
+              <app-button
+                variant="danger"
+                size="sm"
+                label="Deactivate"
+                (clicked)="toggleStatus(tenant)"
+              />
+            } @else {
+              <app-button
+                variant="secondary"
+                size="sm"
+                label="Activate"
+                (clicked)="toggleStatus(tenant)"
+              />
+            }
+          }
+        </div>
+      </td>
+    </ng-template>
+  </app-data-table>
+</div>

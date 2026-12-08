@@ -2,11 +2,22 @@
 
 This code style applies to the `fe-sig-pay-2` frontend project (Angular 19 + Fuse 21 + Tailwind CSS + Angular Material).
 
-## 1. Guiding Principles
+## 1. Guiding Principles & Angular 19 Strict Version Boundaries
 
-1. **Strict Angular 19 Compliance:** Use Angular v19 APIs exclusively. Do not use experimental v20 features.
-2. **Performance First:** Zoneless-compatible change detection with strict `ChangeDetectionStrategy.OnPush` is mandatory on all components.
+1. **Strict Angular v19.x Compliance:** Target **Angular v19.x** exclusively.
+   - **Forbidden (v20+ / non-standard):**
+     - Do NOT use Signal Forms (`@angular/forms/signals` — introduced in v20+).
+     - Do NOT use `@Service` decorator.
+     - Do NOT rely on implicit `OnPush` (explicit `changeDetection: ChangeDetectionStrategy.OnPush` is mandatory in v19).
+     - Do NOT use Angular v20 template syntax additions (template literals, `**`, `in`, `void` inside HTML templates).
+     - Do NOT use v20 lifecycle names such as `afterEveryRender` (v19 uses `afterRender` and `afterNextRender`).
+     - Do NOT create files without standard suffixes: `.component.ts`, `.component.html`, `.component.scss`, `.service.ts`, `.directive.ts`, `.pipe.ts`, `.types.ts`, `.routes.ts`, `.util.ts`, `.spec.ts` (never `.helpers.ts`).
+   - **API Stability Policy (v19):**
+     - **Stable (Preferred / Mandatory):** Standalone components, `input()`, `output()`, `model()`, signal queries (`viewChild()`, `viewChildren()`, `contentChild()`, `contentChildren()`), `signal()`, `computed()`, native control flow (`@if`, `@for (track)`, `@switch`), `@defer`, `@let`.
+     - **Developer Preview / Experimental:** `linkedSignal()`, `effect()`, `resource()`, `rxResource()`, `httpResource()`, zoneless change detection. Use only with strong technical justification and a one-line explanatory comment (`effect()` only for true side effects such as storage sync or logging, never derived state).
+2. **Performance First:** Explicit `changeDetection: ChangeDetectionStrategy.OnPush` is mandatory on every `@Component`.
 3. **Domain Vocabulary Discipline:** All routes, folders, components, services, interfaces, and UI labels MUST follow [GLOSSARY.md](./GLOSSARY.md) (`Payment`, `PaymentAttempt`, `Tenant`, `Vendor`, `VendorAccount`, `PaymentMethod`, `PaymentChannel`, `VendorChannel`, `VendorCallback`, `WebhookDelivery`, `AdminPortal`, `HostedCheckout`, `CheckoutSDK`). Never use `_Avoid_` terms (`Transaction`, `Order`, `Merchant`, `Client`, `Gateway`).
+4. **Accessibility (WCAG 2.1 AA):** Every interactive view, form, dialog, and table must support keyboard focus navigation, semantic ARIA attributes, and WCAG AA contrast.
 
 ## 2. Code Rules (TypeScript / HTML)
 
@@ -35,7 +46,7 @@ This code style applies to the `fe-sig-pay-2` frontend project (Angular 19 + Fus
 
 ## 3. Components & State Management
 
-1. **Standalone Default:** All components must be standalone (`standalone: true` or Angular 19 default). Never create `NgModule`s.
+1. **Standalone Default & File Separation:** All components must be standalone (never create `NgModule`s), one component class per file, placed in its own folder under `components/<kebab-name>/` (see [ARCHITECTURE.md](./ARCHITECTURE.md) §1.2). Always separate templates into `.component.html` (NEVER use inline `template: ...`). Create `.component.scss` only when custom SCSS beyond Tailwind is needed (avoid empty `.scss` files).
 2. **Change Detection:** Every `@Component` MUST explicitly declare `changeDetection: ChangeDetectionStrategy.OnPush`.
 3. **Encapsulation & Prefix:** Members accessed by the template must be `protected readonly` or `public` (no leading underscore). Internal dependencies, properties, and helper methods must be `private` with a leading underscore (e.g. `private readonly _toastr = inject(ToastrService);`, `private _resetState(): void { ... }`).
 4. **Signals:** Use `signal()`, `computed()`, `input()`, and `output()` for reactive state and component I/O. Do NOT use `mutate`; use `set()` or `update()`.
@@ -84,7 +95,7 @@ This code style applies to the `fe-sig-pay-2` frontend project (Angular 19 + Fus
    - `app-chip` (`app/shared/components/chip`)
    - `app-dialog` (`app/shared/components/dialog`)
    - `app-toastr` + `ToastrService` (`app/shared/components/toastr`)
-8. **Internationalization (`Transloco`):** Place user-facing copy in `public/i18n/en.json` (default) and `public/i18n/id.json` using `@jsverse/transloco` (`TranslocoPipe` / `TranslocoDirective` / `TranslocoService`).
+8. **UI Copy & Internationalization (`Transloco`):** **AdminPortal** uses concise, hardcoded Operational English directly in templates/components for Phase 1 (aligned with [PRODUCT.md](../PRODUCT.md)). `@jsverse/transloco` (`public/i18n/en.json` and `public/i18n/id.json`) remains configured for future bilingual activation when requested.
 
 ## 4. Forms & API Communication
 
@@ -114,7 +125,7 @@ This code style applies to the `fe-sig-pay-2` frontend project (Angular 19 + Fus
    </mat-form-field>
    ```
 
-3. **ApiService Exclusively:** Never inject `HttpClient` directly in domain/feature services. Always inject and use `ApiService` from `app/core/api`:
+3. **ApiService Exclusively:** Never inject `HttpClient` directly in domain/feature services. Always inject and use `ApiService` (`private readonly _api = inject(ApiService);`) with per-resource `${environment.apiUrl}/admin/...` base URL constants, JSDoc section dividers, and explicit query parameter objects passed directly to `getPaginated<T[]>(url, { page, perPage, search, ... })` (`ApiService` strips `undefined`/`null`/`''` automatically):
    - `getPaginated<T[]>(url, params)`
    - `getData<T>(url, params)`
    - `postData<T>(url, body)`
@@ -122,6 +133,17 @@ This code style applies to the `fe-sig-pay-2` frontend project (Angular 19 + Fus
    - `patchData<T>(url, body)`
    - `deleteData(url)`
 4. **Pagination & Query Contract:** All paginated list queries MUST use `be-sig-pay-2` strict `camelCase` query keys: `page`, `perPage`, `search`, `sortField`, `sortDirection`, plus module-specific filters (never `pageSize`).
+   - Do **NOT** redeclare `BaseQueryParams` fields (`page`, `perPage`, `search`, `sortField`, `sortDirection`) or a duplicate `SortDirection` type in `<module>.types.ts`. Instead, import `QueryParams` from `'app/core/api/api.types'` and compose each module's filter state:
+
+   ```typescript
+   import { QueryParams } from 'app/core/api/api.types';
+
+   export interface <Entity>FilterState {
+     isActive?: boolean;
+   }
+
+   export type <Entity>QueryParams = QueryParams<<Entity>FilterState>;
+   ```
 5. **Status Mutations:** All status changes (activate/deactivate **Vendor**, **VendorAccount**, **PaymentMethod**, **PaymentChannel**, **VendorChannel**, **Tenant**) MUST use HTTP `PUT` via `this._apiService.putData(`${url}/status`, { isActive })`.
 6. **Error Handling:** Read structured backend errors via `ApiError` (`errorCode`, `message`, `validationErrors`, `requestId`, `status`) matching `be-sig-pay-2`'s `ApiExceptionHandler` envelope. Surface field-level `validationErrors` on the corresponding Reactive Form controls and general errors via `ToastrService`.
 

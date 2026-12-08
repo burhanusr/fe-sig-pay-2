@@ -1,0 +1,111 @@
+<app-dialog
+  [title]="vendor()?.name ?? 'Vendor Detail'"
+  svgIcon="heroicons_outline:server-stack"
+  [showCancel]="true"
+  cancelText="Close"
+  (close)="close()"
+>
+  @if (loading()) {
+    <div class="space-y-3 py-2">
+      <div
+        class="h-4 w-1/3 animate-pulse rounded bg-gray-200 dark:bg-gray-700"
+      ></div>
+      <div
+        class="h-16 w-full animate-pulse rounded bg-gray-100 dark:bg-gray-800"
+      ></div>
+    </div>
+  } @else if (error()) {
+    <p class="text-danger-600 dark:text-danger-400 text-sm">
+      {{ error() }}
+    </p>
+  } @else {
+    @if (vendor(); as v) {
+      <div class="space-y-4">
+        <div
+          class="border-default bg-card flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5"
+        >
+          <div>
+            <div
+              class="text-secondary text-xs font-medium uppercase tracking-wider"
+            >
+              Canonical Code
+            </div>
+            <div class="text-default mt-0.5 font-mono text-md font-semibold">
+              {{ v.code }}
+            </div>
+          </div>
+          <app-badge [color]="v.isActive ? 'success' : 'danger'">
+            {{ v.isActive ? 'Active' : 'Inactive' }}
+          </app-badge>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="border-default bg-card rounded-xl border p-3.5">
+            <div
+              class="text-secondary text-xs font-medium uppercase tracking-wider"
+            >
+              Vendor Accounts
+            </div>
+            <div
+              class="text-default mt-1 font-mono text-lg font-semibold tabular-nums"
+            >
+              {{ v.vendorAccountsCount ?? 0 }}
+            </div>
+          </div>
+          <div class="border-default bg-card rounded-xl border p-3.5">
+            <div
+              class="text-secondary text-xs font-medium uppercase tracking-wider"
+            >
+              Vendor Channels
+            </div>
+            <div
+              class="text-default mt-1 font-mono text-lg font-semibold tabular-nums"
+            >
+              {{ v.vendorChannelsCount ?? v.vendorChannels?.length ?? 0 }}
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h4
+            class="text-secondary mb-2 text-xs font-semibold uppercase tracking-wider"
+          >
+            Mapped Channels
+          </h4>
+          @if (v.vendorChannels && v.vendorChannels.length > 0) {
+            <div
+              class="divide-default border-default max-h-56 divide-y overflow-y-auto rounded-xl border"
+            >
+              @for (channel of v.vendorChannels; track channel.id) {
+                <div
+                  class="flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm"
+                >
+                  <div class="min-w-0">
+                    <div class="text-default truncate font-medium">
+                      {{
+                        channel.paymentChannel?.name ??
+                          channel.vendorChannelCode
+                      }}
+                    </div>
+                    <div class="text-secondary font-mono text-xs">
+                      {{ channel.vendorChannelCode }}
+                    </div>
+                  </div>
+                  <app-badge [color]="channel.isActive ? 'success' : 'neutral'">
+                    {{ channel.isActive ? 'Active' : 'Inactive' }}
+                  </app-badge>
+                </div>
+              }
+            </div>
+          } @else {
+            <p
+              class="border-default text-secondary rounded-xl border border-dashed px-3.5 py-4 text-center text-sm"
+            >
+              No mapped channels found for this vendor.
+            </p>
+          }
+        </div>
+      </div>
+    }
+  }
+</app-dialog>

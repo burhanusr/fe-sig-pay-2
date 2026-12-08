@@ -1,0 +1,109 @@
+<div class="space-y-4">
+  <app-data-toolbar
+    searchPlaceholder="Search accounts by code or name..."
+    [showReset]="showReset()"
+    (searchChange)="onSearchChange($event)"
+    (resetClicked)="onResetFilters()"
+    (refresh)="retry()"
+  >
+    <div toolbarFilters class="flex flex-wrap items-center gap-3">
+      <mat-form-field
+        class="fuse-mat-small w-48"
+        floatLabel="always"
+        subscriptSizing="dynamic"
+      >
+        <mat-label>Vendor</mat-label>
+        <mat-select [formControl]="vendorFilter">
+          <mat-option value="all">All Vendors</mat-option>
+          @for (vendor of vendors(); track vendor.id) {
+            <mat-option [value]="'' + vendor.id">
+              {{ vendor.name }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field
+        class="fuse-mat-small w-40"
+        floatLabel="always"
+        subscriptSizing="dynamic"
+      >
+        <mat-label>Environment</mat-label>
+        <mat-select [formControl]="environmentFilter">
+          <mat-option value="all">All Environments</mat-option>
+          <mat-option value="sandbox">SANDBOX</mat-option>
+          <mat-option value="production">PRODUCTION</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </app-data-toolbar>
+
+  <p class="text-secondary text-xs">
+    Vendor accounts and gateway credentials are managed on the server.
+  </p>
+
+  @if (error()) {
+    <div
+      class="border-danger-200 bg-danger-50 text-danger-800 dark:border-danger-900/50 dark:bg-danger-950/40 dark:text-danger-200 flex items-center justify-between rounded-xl border px-4 py-3 text-sm"
+    >
+      <span>{{ error() }}</span>
+      <app-button
+        size="sm"
+        variant="outline"
+        color="danger"
+        (clicked)="retry()"
+      >
+        Retry
+      </app-button>
+    </div>
+  }
+
+  <app-data-table
+    [columns]="columns"
+    [rows]="rows()"
+    [pagination]="pagination()"
+    [loading]="loading()"
+    [sortField]="sortField()"
+    [sortDirection]="sortDirection()"
+    emptyTitle="No vendor accounts found"
+    emptyDescription="No vendor accounts match the current filters."
+    (sortChange)="onSortChange($event)"
+    (pageChange)="onPageChange($event)"
+  >
+    <ng-template #cellTemplate let-row let-column="column">
+      @switch (column.key) {
+        @case ('code') {
+          <span class="text-default font-mono text-md">{{ row.code }}</span>
+        }
+        @case ('name') {
+          <span class="text-default font-medium">{{ row.name }}</span>
+        }
+        @case ('vendor') {
+          <div class="flex flex-col">
+            <span class="text-default text-sm font-medium">
+              {{ row.vendor?.name ?? 'Vendor #' + row.vendorId }}
+            </span>
+            @if (row.vendor?.code) {
+              <span class="text-secondary font-mono text-xs">
+                {{ row.vendor.code }}
+              </span>
+            }
+          </div>
+        }
+        @case ('environment') {
+          <app-badge
+            [label]="
+              row.environment === 'production' ? 'PRODUCTION' : 'SANDBOX'
+            "
+            [color]="row.environment === 'production' ? 'primary' : 'warn'"
+          />
+        }
+        @case ('updatedAt') {
+          <span class="text-secondary text-xs">
+            {{ row.updatedAt || row.createdAt || '—' }}
+          </span>
+        }
+      }
+    </ng-template>
+  </app-data-table>
+</div>

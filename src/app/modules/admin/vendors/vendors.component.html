@@ -1,10 +1,53 @@
-<app-page-header
-  title="Vendors"
-  subtitle="Master Vendor, VendorAccount, PaymentMethod, PaymentChannel, & VendorChannel"
-></app-page-header>
+<div class="flex min-w-0 flex-auto flex-col p-6">
+  <app-page-header
+    title="Vendors &amp; Catalog"
+    subtitle="Govern payment gateways, sandbox and production credentials, canonical payment catalog, and channel limits."
+  />
 
-<app-card>
-  <p class="text-secondary text-sm">
-    Vendor &amp; catalog management will be implemented in Module 3.
-  </p>
-</app-card>
+  <div class="border-default mt-6 border-b">
+    <nav class="-mb-px flex flex-wrap gap-2" aria-label="Vendor workspace tabs">
+      @for (tab of tabs; track tab.key) {
+        <button
+          type="button"
+          class="inline-flex items-center gap-2 border-b-2 px-3.5 py-2.5 text-sm font-medium transition-colors"
+          [class]="{
+            'border-primary-800': activeTab() === tab.key,
+            'text-primary-800': activeTab() === tab.key,
+            'dark:border-primary-400': activeTab() === tab.key,
+            'dark:text-primary-300': activeTab() === tab.key,
+            'border-transparent': activeTab() !== tab.key,
+            'text-secondary': activeTab() !== tab.key,
+            'hover:border-gray-300': activeTab() !== tab.key,
+            'hover:text-default': activeTab() !== tab.key,
+          }"
+          (click)="selectTab(tab.key)"
+        >
+          <mat-icon class="icon-size-4" [svgIcon]="tab.svgIcon" />
+          <span>{{ tab.label }}</span>
+        </button>
+      }
+    </nav>
+  </div>
+
+  <div class="mt-6">
+    @switch (activeTab()) {
+      @case ('vendors') {
+        <admin-vendors-tab (drillDown)="onDrillDown($event)" />
+      }
+      @case ('accounts') {
+        <admin-vendor-accounts-tab [initialVendorId]="vendorIdFilter()" />
+      }
+      @case ('methods') {
+        <admin-payment-methods-tab (drillDown)="onMethodDrillDown($event)" />
+      }
+      @case ('channels') {
+        <admin-payment-channels-tab
+          [initialPaymentMethodId]="paymentMethodIdFilter()"
+        />
+      }
+      @case ('vendor-channels') {
+        <admin-vendor-channels-tab [initialVendorId]="vendorIdFilter()" />
+      }
+    }
+  </div>
+</div>
