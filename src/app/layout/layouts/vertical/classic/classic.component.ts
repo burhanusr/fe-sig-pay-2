@@ -1,14 +1,22 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ViewEncapsulation,
+  computed,
+  inject,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterOutlet } from '@angular/router';
-import { FuseLoadingBarComponent } from '@fuse/components/loading-bar';
-import { FuseNavigationService, FuseVerticalNavigationComponent } from '@fuse/components/navigation';
+import {
+  FuseNavigationService,
+  FuseVerticalNavigationComponent,
+} from '@fuse/components/navigation';
 import { FuseConfigService } from '@fuse/services/config';
 import { FuseMediaWatcherService } from '@fuse/services/media-watcher';
 import { NavigationService } from 'app/core/navigation/navigation.service';
 import { UserComponent } from 'app/layout/common/user/user.component';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 
 @Component({
@@ -18,7 +26,7 @@ import { map } from 'rxjs';
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    FuseLoadingBarComponent,
+    // FuseLoadingBarComponent,
     FuseVerticalNavigationComponent,
     MatButtonModule,
     MatIconModule,
@@ -51,7 +59,9 @@ export class ClassicLayoutComponent {
 
   toggleNavigation(name: string): void {
     const navigation =
-      this._fuseNavigationService.getComponent<FuseVerticalNavigationComponent>(name);
+      this._fuseNavigationService.getComponent<FuseVerticalNavigationComponent>(
+        name
+      );
     navigation?.toggle();
   }
 

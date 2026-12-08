@@ -1,5 +1,5 @@
 <!-- Loading bar -->
-<fuse-loading-bar></fuse-loading-bar>
+<!-- <fuse-loading-bar></fuse-loading-bar> -->
 
 <!-- Navigation -->
 <fuse-vertical-navigation
@@ -13,13 +13,22 @@
   <ng-container fuseVerticalNavigationContentHeader>
     <div class="flex h-20 items-center gap-3 px-6 pt-2">
       <div
-        class="bg-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white shadow-sm"
+        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-white shadow-sm"
       >
-        <mat-icon svgIcon="heroicons_solid:credit-card" class="icon-size-5"></mat-icon>
+        <mat-icon
+          svgIcon="heroicons_solid:credit-card"
+          class="icon-size-5"
+        ></mat-icon>
       </div>
       <div class="min-w-0">
-        <div class="truncate text-base font-extrabold tracking-tight text-white">SIG Pay</div>
-        <div class="text-white/60 truncate text-xs font-medium uppercase tracking-wider">
+        <div
+          class="truncate text-base font-extrabold tracking-tight text-white"
+        >
+          SIG Pay
+        </div>
+        <div
+          class="truncate text-xs font-medium uppercase tracking-wider text-white/60"
+        >
           Payment Hub
         </div>
       </div>
@@ -31,9 +40,13 @@
 <div class="flex w-full min-w-0 flex-auto flex-col">
   <!-- Header -->
   <div
-    class="bg-card relative z-49 flex h-16 w-full flex-0 items-center border-b px-4 dark:bg-slate-900 md:px-6 print:hidden"
+    class="bg-card relative z-49 flex h-16 w-full flex-0 items-center border-b px-4 md:px-6 dark:bg-slate-900 print:hidden"
   >
-    <button mat-icon-button type="button" (click)="toggleNavigation('mainNavigation')">
+    <button
+      mat-icon-button
+      type="button"
+      (click)="toggleNavigation('mainNavigation')"
+    >
       <mat-icon svgIcon="heroicons_outline:bars-3"></mat-icon>
     </button>
 
@@ -43,12 +56,20 @@
         mat-icon-button
         type="button"
         (click)="toggleScheme()"
-        [attr.aria-label]="isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
+        [attr.aria-label]="
+          isDark() ? 'Switch to light mode' : 'Switch to dark mode'
+        "
       >
         @if (isDark()) {
-          <mat-icon svgIcon="heroicons_outline:sun" class="icon-size-5"></mat-icon>
+          <mat-icon
+            svgIcon="heroicons_outline:sun"
+            class="icon-size-5"
+          ></mat-icon>
         } @else {
-          <mat-icon svgIcon="heroicons_outline:moon" class="icon-size-5"></mat-icon>
+          <mat-icon
+            svgIcon="heroicons_outline:moon"
+            class="icon-size-5"
+          ></mat-icon>
         }
       </button>
 
@@ -65,11 +86,11 @@
   </div>
 
   <!-- Footer -->
-  <div
+  <!-- <div
     class="bg-card relative z-49 flex h-14 w-full flex-0 items-center justify-start border-t px-4 dark:bg-slate-900 md:px-6 print:hidden"
   >
     <span class="text-secondary text-sm font-medium">
       &copy; {{ currentYear }} PT Saraswanti Indo Genetech — SIG Pay
     </span>
-  </div>
+  </div> -->
 </div>

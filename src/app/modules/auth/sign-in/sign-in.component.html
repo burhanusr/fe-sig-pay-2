@@ -1,245 +1,286 @@
 <div
-  class="flex min-h-screen w-full items-center justify-center bg-canvas p-4 text-ink"
+  class="from-royal-100 via-royal-50 to-navy-100 flex min-h-screen w-full items-center justify-center bg-gradient-to-br p-4 text-ink sm:p-6 dark:from-navy-950 dark:via-navy-900 dark:to-slate-900"
 >
+  <!-- Framed Bento Split Shell -->
   <div
-    class="bg-card grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-2xl border border-slate-200 shadow-xl lg:grid-cols-12"
+    class="bg-card grid w-full max-w-5xl grid-cols-1 gap-3 rounded-2xl p-3 shadow-xl lg:grid-cols-12 dark:bg-slate-800"
   >
-    <!-- Left Brand & Security Panel (Solid Royal Navy, No Gradient) -->
+    <!-- Left Visual Poster Panel (Theme Navy-to-Royal Gradient) -->
     <div
-      class="flex flex-col justify-between bg-primary p-8 text-white lg:col-span-5"
+      class="relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-xl bg-gradient-to-br from-navy-900 via-primary to-royal-500 p-8 text-white sm:p-10 lg:col-span-6 lg:min-h-[600px]"
     >
-      <div class="space-y-6">
-        <div class="flex items-center gap-3">
-          <div
-            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10"
-          >
-            <app-lottie-icon
-              name="wallet"
-              sizeClass="w-8 h-8"
-            ></app-lottie-icon>
-          </div>
-          <div>
-            <div class="text-base font-extrabold tracking-tight">SIG Pay</div>
-            <div
-              class="text-xs font-semibold uppercase tracking-wider text-white/75"
-            >
-              Admin Control Center
-            </div>
-          </div>
-        </div>
-
-        <div class="space-y-2.5">
-          <h1 class="text-2xl font-extrabold leading-snug">
-            Multi-Tenant Payment Gateway
-          </h1>
-          <p class="text-sm leading-relaxed text-white/80">
-            Centralized payment orchestration connecting internal SIG
-            applications to payment gateways through a single secure contract
-            and real-time webhook delivery.
-          </p>
-        </div>
-
-        <div class="hidden justify-center py-2 lg:flex">
-          <img
-            src="/images/illustrations/finance-user.png"
-            alt="SIG Pay Security"
-            class="h-44 w-44 rounded-xl object-contain drop-shadow-xl"
-          />
-        </div>
+      <!-- Centered Finance Illustration -->
+      <div class="relative flex flex-1 items-center justify-center py-6">
+        <img
+          src="/images/illustrations/finance-user.png"
+          alt="SIG Pay Financial Operations"
+          class="h-56 w-56 object-contain drop-shadow-2xl sm:h-64 sm:w-64"
+        />
       </div>
 
-      <div
-        class="space-y-2 border-t border-white/15 pt-6 text-xs text-white/80"
-      >
-        <div class="flex items-center justify-between">
-          <span class="font-semibold">Version</span>
-          <span
-            class="rounded border border-white/20 bg-white/15 px-2 py-0.5 font-mono font-bold text-white"
-          >
-            2.0.0
-          </span>
-        </div>
+      <!-- Bottom Caption Block -->
+      <div class="relative z-10 max-w-md space-y-2 pt-4">
+        <h1 class="text-2xl font-bold tracking-tight text-white">SIG Pay</h1>
+        <p class="text-sm leading-relaxed text-white/85">
+          Unified payment orchestration, hosted checkout, and real-time webhook
+          delivery across every PT Saraswanti Indo Genetech application.
+        </p>
       </div>
     </div>
 
-    <!-- Right Sign-In Form Panel -->
-    <div class="bg-card p-8 lg:col-span-7">
-      <div class="space-y-6">
-        <div>
-          <h2 class="text-xl font-extrabold text-navy-900 lg:text-2xl">
-            Sign In
-          </h2>
-          <p class="text-secondary mt-1 text-sm">
-            Enter your credentials and complete the security CAPTCHA
-          </p>
-        </div>
-
-        @if (alert()) {
-          <fuse-alert
-            [appearance]="'outline'"
-            [showIcon]="true"
-            [type]="alert()!.type"
-          >
-            {{ alert()!.message }}
-          </fuse-alert>
-        }
-
-        <form class="space-y-6" [formGroup]="signInForm" (ngSubmit)="signIn()">
-          <div class="space-y-2">
-            <mat-form-field class="fuse-mat-small w-full" floatLabel="always">
-              <mat-label>Email Address</mat-label>
-              <input
-                id="email"
-                matInput
-                type="email"
-                [formControl]="signInForm.controls.email"
-                placeholder="admin@siglab.co.id"
-                autocomplete="email"
-              />
-              @if (
-                signInForm.controls.email.hasError('required') &&
-                signInForm.controls.email.touched
-              ) {
-                <mat-error>Email address is required</mat-error>
-              }
-              @if (
-                signInForm.controls.email.hasError('email') &&
-                signInForm.controls.email.touched
-              ) {
-                <mat-error>Please enter a valid email address</mat-error>
-              }
-            </mat-form-field>
-
-            <mat-form-field class="fuse-mat-small w-full" floatLabel="always">
-              <mat-label>Password</mat-label>
-              <input
-                id="password"
-                matInput
-                [type]="isPasswordHidden() ? 'password' : 'text'"
-                [formControl]="signInForm.controls.password"
-                autocomplete="current-password"
-                placeholder="••••••••••••"
-                #passwordInput
-              />
-              <button
-                mat-icon-button
-                matSuffix
-                type="button"
-                (click)="togglePasswordVisibility()"
-                [attr.aria-label]="
-                  isPasswordHidden() ? 'Show password' : 'Hide password'
-                "
-                class="mr-1"
-              >
-                @if (isPasswordHidden()) {
-                  <mat-icon
-                    svgIcon="heroicons_solid:eye"
-                    class="icon-size-5"
-                  ></mat-icon>
-                } @else {
-                  <mat-icon
-                    svgIcon="heroicons_solid:eye-slash"
-                    class="icon-size-5"
-                  ></mat-icon>
-                }
-              </button>
-              @if (
-                signInForm.controls.password.hasError('required') &&
-                signInForm.controls.password.touched
-              ) {
-                <mat-error>Password is required</mat-error>
-              }
-            </mat-form-field>
-
-            <!-- Single-Use SVG CAPTCHA -->
+    <!-- Right Column: Form Card + Bottom Organization Strip -->
+    <div class="flex flex-col gap-3 lg:col-span-6">
+      <!-- Top Sign-In Form Card -->
+      <div
+        class="from-royal-100 to-royal-50 flex flex-1 flex-col justify-center rounded-xl bg-gradient-to-b px-6 py-8 sm:px-10 sm:py-10 dark:from-slate-900/80 dark:via-slate-900/70 dark:to-slate-900/60"
+      >
+        <div class="mx-auto w-full max-w-sm space-y-6">
+          <!-- Brand Mark + Heading -->
+          <div class="space-y-4">
             <div
-              class="space-y-2.5 rounded-xl border border-slate-200 bg-canvas p-3.5"
+              class="bg-card flex h-11 w-11 items-center justify-center rounded-xl shadow-sm dark:bg-slate-800"
             >
-              <div class="flex items-center justify-between">
-                <label for="captchaCode" class="text-sm font-semibold text-ink">
-                  Security CAPTCHA
-                </label>
-                <app-button
-                  variant="ghost"
-                  color="primary"
-                  size="xs"
-                  [hasIcon]="true"
-                  [disabled]="loadingCaptcha()"
-                  (clicked)="refreshCaptcha()"
-                >
-                  <mat-icon icon svgIcon="heroicons_mini:arrow-path"></mat-icon>
-                  Refresh
-                </app-button>
-              </div>
+              <app-lottie-icon
+                name="wallet"
+                sizeClass="w-7 h-7"
+              ></app-lottie-icon>
+            </div>
 
-              <div
-                class="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center"
+            <div>
+              <h2
+                class="text-2xl font-bold tracking-tight text-navy-900 dark:text-white"
               >
-                <div
-                  class="flex h-12 w-44 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-300 bg-slate-100"
-                >
-                  @if (captcha(); as cap) {
-                    <img
-                      [src]="cap.imageDataUri"
-                      alt="Security CAPTCHA"
-                      class="h-full w-full select-none object-contain"
-                    />
-                  } @else {
-                    <span class="text-secondary text-xs">Loading...</span>
-                  }
-                </div>
-
-                <mat-form-field
-                  class="fuse-mat-small w-full"
-                  floatLabel="always"
-                  subscriptSizing="dynamic"
-                >
-                  <input
-                    id="captchaCode"
-                    matInput
-                    type="text"
-                    maxlength="8"
-                    autocomplete="off"
-                    [formControl]="signInForm.controls.captchaCode"
-                    placeholder="Enter 5-char code"
-                  />
-                  @if (
-                    signInForm.controls.captchaCode.hasError('required') &&
-                    signInForm.controls.captchaCode.touched
-                  ) {
-                    <mat-error>CAPTCHA code is required</mat-error>
-                  }
-                </mat-form-field>
-              </div>
+                Welcome Back
+              </h2>
+              <p class="text-secondary mt-1 text-sm">
+                Sign in to access SIG Pay Admin Portal
+              </p>
             </div>
           </div>
 
-          <app-button
-            type="submit"
-            variant="default"
-            size="lg"
-            [fullWidth]="true"
-            [loading]="isSubmitting()"
-            [disabled]="isSubmitting()"
-          >
-            Sign In
-          </app-button>
-        </form>
-
-        @if (ssoStatus()?.ssoEnabled) {
-          <div class="border-t border-slate-200 pt-4">
-            <app-button
-              variant="outline"
-              color="neutral"
-              size="default"
-              [fullWidth]="true"
-              icon="heroicons_outline:shield-check"
-              (clicked)="signInWithSso()"
+          <!-- Alert -->
+          @if (alert()) {
+            <fuse-alert
+              [appearance]="'outline'"
+              [showIcon]="true"
+              [type]="alert()!.type"
             >
-              Sign In with Enterprise SSO
+              {{ alert()!.message }}
+            </fuse-alert>
+          }
+
+          <!-- Sign-In Form -->
+          <form
+            class="space-y-4"
+            [formGroup]="signInForm"
+            (ngSubmit)="signIn()"
+          >
+            <div class="space-y-2">
+              <mat-form-field class="fuse-mat-small w-full" floatLabel="always">
+                <mat-label>Email Address</mat-label>
+                <mat-icon
+                  matPrefix
+                  svgIcon="heroicons_outline:envelope"
+                  class="text-hint mr-1.5 icon-size-4"
+                ></mat-icon>
+                <input
+                  id="email"
+                  matInput
+                  type="email"
+                  [formControl]="signInForm.controls.email"
+                  placeholder="admin@siglab.co.id"
+                  autocomplete="email"
+                />
+                @if (
+                  signInForm.controls.email.hasError('required') &&
+                  signInForm.controls.email.touched
+                ) {
+                  <mat-error>Email address is required</mat-error>
+                }
+                @if (
+                  signInForm.controls.email.hasError('email') &&
+                  signInForm.controls.email.touched
+                ) {
+                  <mat-error>Please enter a valid email address</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field class="fuse-mat-small w-full" floatLabel="always">
+                <mat-label>Password</mat-label>
+                <mat-icon
+                  matPrefix
+                  svgIcon="heroicons_outline:lock-closed"
+                  class="text-hint mr-1.5 icon-size-4"
+                ></mat-icon>
+                <input
+                  id="password"
+                  matInput
+                  [type]="isPasswordHidden() ? 'password' : 'text'"
+                  [formControl]="signInForm.controls.password"
+                  autocomplete="current-password"
+                  placeholder="••••••••••••"
+                  #passwordInput
+                />
+                <button
+                  mat-icon-button
+                  matSuffix
+                  type="button"
+                  (click)="togglePasswordVisibility()"
+                  [attr.aria-label]="
+                    isPasswordHidden() ? 'Show password' : 'Hide password'
+                  "
+                  class="mr-1"
+                >
+                  @if (isPasswordHidden()) {
+                    <mat-icon
+                      svgIcon="heroicons_solid:eye"
+                      class="icon-size-4"
+                    ></mat-icon>
+                  } @else {
+                    <mat-icon
+                      svgIcon="heroicons_solid:eye-slash"
+                      class="icon-size-4"
+                    ></mat-icon>
+                  }
+                </button>
+                @if (
+                  signInForm.controls.password.hasError('required') &&
+                  signInForm.controls.password.touched
+                ) {
+                  <mat-error>Password is required</mat-error>
+                }
+              </mat-form-field>
+
+              <!-- Single-Use SVG CAPTCHA -->
+              <div
+                class="bg-card space-y-2 rounded-xl border border-blue-100 p-3 dark:border-slate-700 dark:bg-slate-800"
+              >
+                <div class="flex items-center justify-between">
+                  <label
+                    for="captchaCode"
+                    class="text-sm font-semibold text-ink dark:text-slate-200"
+                  >
+                    Security CAPTCHA
+                  </label>
+                  <app-button
+                    variant="ghost"
+                    color="primary"
+                    size="xs"
+                    [hasIcon]="true"
+                    [disabled]="loadingCaptcha()"
+                    (clicked)="refreshCaptcha()"
+                  >
+                    <mat-icon
+                      icon
+                      svgIcon="heroicons_mini:arrow-path"
+                    ></mat-icon>
+                    Refresh
+                  </app-button>
+                </div>
+
+                <div
+                  class="flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center"
+                >
+                  <div
+                    class="flex h-11 w-36 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-blue-100 bg-blue-50"
+                  >
+                    @if (captcha(); as cap) {
+                      <img
+                        [src]="cap.imageDataUri"
+                        alt="Security CAPTCHA"
+                        class="h-full w-full select-none object-contain"
+                      />
+                    } @else {
+                      <span class="text-secondary text-xs">Loading...</span>
+                    }
+                  </div>
+
+                  <mat-form-field
+                    class="fuse-mat-small w-full"
+                    floatLabel="always"
+                    subscriptSizing="dynamic"
+                  >
+                    <input
+                      id="captchaCode"
+                      matInput
+                      type="text"
+                      maxlength="8"
+                      autocomplete="off"
+                      [formControl]="signInForm.controls.captchaCode"
+                      placeholder="Enter 5-char code"
+                      class="font-mono uppercase tracking-widest"
+                    />
+                    @if (
+                      signInForm.controls.captchaCode.hasError('required') &&
+                      signInForm.controls.captchaCode.touched
+                    ) {
+                      <mat-error>CAPTCHA code is required</mat-error>
+                    }
+                  </mat-form-field>
+                </div>
+              </div>
+            </div>
+
+            <app-button
+              type="submit"
+              variant="default"
+              size="lg"
+              [fullWidth]="true"
+              [loading]="isSubmitting()"
+              [disabled]="isSubmitting()"
+            >
+              Sign In
             </app-button>
+          </form>
+
+          @if (ssoStatus()?.ssoEnabled) {
+            <div class="border-t border-slate-200 pt-4 dark:border-slate-700">
+              <app-button
+                variant="outline"
+                color="neutral"
+                size="default"
+                [fullWidth]="true"
+                [hasIcon]="true"
+                (clicked)="signInWithSso()"
+              >
+                <mat-icon
+                  icon
+                  svgIcon="heroicons_outline:shield-check"
+                ></mat-icon>
+                Sign In with Enterprise SSO
+              </app-button>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Bottom Organization Strip Card -->
+      <div
+        class="bg-royal-50 flex items-center justify-between gap-4 rounded-xl px-6 py-4 dark:bg-slate-900/70"
+      >
+        <div class="flex min-w-0 items-center gap-3">
+          <div
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"
+          >
+            <mat-icon
+              svgIcon="heroicons_solid:shield-check"
+              class="icon-size-5"
+            ></mat-icon>
           </div>
-        }
+          <div class="min-w-0">
+            <div
+              class="truncate text-sm font-semibold text-navy-900 dark:text-white"
+            >
+              PT Saraswanti Indo Genetech
+            </div>
+            <div class="text-secondary truncate text-xs">
+              Internal Payment Gateway Operations
+            </div>
+          </div>
+        </div>
+        <span class="text-secondary shrink-0 font-mono text-xs font-semibold">
+          v2.0.0
+        </span>
       </div>
     </div>
   </div>
