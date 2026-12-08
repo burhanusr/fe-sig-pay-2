@@ -1,0 +1,23 @@
+<span
+  [class]="chipClasses()"
+  [style.background-color]="styles().bgColor"
+  [style.color]="styles().textColor"
+  [style.border-color]="styles().borderColor"
+>
+  <ng-content></ng-content>
+  @if (removable()) {
+    <button
+      class="ml-1 inline-flex items-center justify-center rounded-full p-0.5 opacity-60 transition-all hover:scale-110 hover:opacity-100 disabled:cursor-not-allowed"
+      [disabled]="disabled()"
+      (click)="onRemove($event)"
+      aria-label="Remove"
+      type="button"
+    >
+      <mat-icon
+        svgIcon="heroicons_solid:x-mark"
+        class="text-current"
+        [class]="removeIconSizeClass()"
+      ></mat-icon>
+    </button>
+  }
+</span>

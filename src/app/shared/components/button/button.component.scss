@@ -1,0 +1,591 @@
+/* ============================================================================
+   Button Component Styles
+   ============================================================================ */
+
+/* Button Wrapper */
+app-button {
+  @apply inline-block;
+}
+
+/* Base Button - Delegated to Tailwind classes in component */
+.app-button {
+  /* Reset & Base */
+  @apply relative inline-flex items-center justify-center;
+  @apply whitespace-nowrap font-medium tracking-wide;
+  @apply rounded-xl transition-all duration-200 ease-in-out;
+  @apply cursor-pointer select-none;
+  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-offset-2;
+
+  /* Remove default button styles */
+  @apply border-0 bg-transparent;
+
+  /* Disabled State */
+  &:disabled {
+    @apply cursor-not-allowed opacity-60;
+  }
+
+  /* Active State */
+  &:active:not(:disabled) {
+    @apply scale-[0.98];
+  }
+}
+
+/* Button Content Layout */
+.btn-content {
+  @apply flex w-full items-center justify-center gap-2;
+
+  /* Icon ordering with flexbox */
+  &.icon-right {
+    .btn-icon {
+      order: 2;
+    }
+
+    .btn-text {
+      order: 1;
+    }
+  }
+
+  &.icon-left {
+    .btn-icon {
+      order: 1;
+    }
+
+    .btn-text {
+      order: 2;
+    }
+  }
+
+  &.icon-only {
+    .btn-icon-only {
+      order: 1;
+    }
+  }
+}
+
+.btn-text {
+  @apply inline-flex items-center;
+}
+
+.btn-icon {
+  @apply inline-flex items-center;
+}
+
+/* mat-icon reset — let size/color rules below own the dimensions */
+mat-icon {
+  @apply flex shrink-0 items-center justify-center;
+
+  svg {
+    @apply h-full w-full;
+  }
+}
+
+/* Loading Spinner */
+.btn-spinner {
+  @apply h-4 w-4 shrink-0 rounded-full border-2 border-current border-r-transparent;
+  animation: btn-spin 0.6s linear infinite;
+}
+
+@keyframes btn-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ============================================================================
+   Size Variants
+   ============================================================================ */
+/* Extra Small (24px) */
+.btn-size-xs {
+  @apply h-6 gap-1 rounded-lg text-sm leading-4;
+
+  /* Default padding for text-only buttons */
+  @apply px-3;
+
+  mat-icon {
+    width: 0.75rem !important;
+    height: 0.75rem !important;
+    min-width: 0.75rem !important;
+    min-height: 0.75rem !important;
+    font-size: 0.75rem !important;
+    line-height: 0.75rem !important;
+
+    svg {
+      width: 0.75rem !important;
+      height: 0.75rem !important;
+    }
+  }
+
+  .btn-spinner {
+    @apply h-3 w-3;
+  }
+}
+
+/* Adjust padding when icon is present - XS */
+.btn-size-xs.btn-has-icon-left {
+  @apply pl-2;
+}
+
+.btn-size-xs.btn-has-icon-right {
+  @apply pr-2;
+}
+
+/* Small (28px) */
+.btn-size-sm {
+  @apply h-7 gap-1.5 rounded-lg text-md leading-5;
+
+  /* Default padding for text-only buttons */
+  @apply px-4;
+
+  mat-icon {
+    width: 0.875rem !important;
+    height: 0.875rem !important;
+    min-width: 0.875rem !important;
+    min-height: 0.875rem !important;
+    font-size: 0.875rem !important;
+    line-height: 0.875rem !important;
+
+    svg {
+      width: 0.875rem !important;
+      height: 0.875rem !important;
+    }
+  }
+
+  .btn-spinner {
+    @apply h-3.5 w-3.5;
+  }
+}
+
+/* Adjust padding when icon is present - SM */
+.btn-size-sm.btn-has-icon-left {
+  @apply pl-2.5;
+}
+
+.btn-size-sm.btn-has-icon-right {
+  @apply pr-2.5;
+}
+
+/* Default (32px) */
+.btn-size-default {
+  @apply h-8 gap-1.5 rounded-xl text-base leading-6;
+
+  /* Default padding for text-only buttons */
+  @apply px-4;
+
+  mat-icon {
+    width: 1rem !important;
+    height: 1rem !important;
+    min-width: 1rem !important;
+    min-height: 1rem !important;
+    font-size: 1rem !important;
+    line-height: 1rem !important;
+
+    svg {
+      width: 1rem !important;
+      height: 1rem !important;
+    }
+  }
+
+  .btn-spinner {
+    @apply h-4 w-4;
+  }
+}
+
+/* Adjust padding when icon is present - DEFAULT */
+.btn-size-default.btn-has-icon-left {
+  @apply pl-3;
+}
+
+.btn-size-default.btn-has-icon-right {
+  @apply pr-3;
+}
+
+/* Large (36px) */
+.btn-size-lg {
+  @apply h-9 gap-1.5 rounded-xl text-base leading-6;
+
+  /* Default padding for text-only buttons */
+  @apply px-5;
+
+  mat-icon {
+    width: 1rem !important;
+    height: 1rem !important;
+    min-width: 1rem !important;
+    min-height: 1rem !important;
+    font-size: 1rem !important;
+    line-height: 1rem !important;
+
+    svg {
+      width: 1rem !important;
+      height: 1rem !important;
+    }
+  }
+
+  .btn-spinner {
+    @apply h-4 w-4;
+  }
+}
+
+/* Adjust padding when icon is present - LG */
+.btn-size-lg.btn-has-icon-left {
+  @apply pl-3.5;
+}
+
+.btn-size-lg.btn-has-icon-right {
+  @apply pr-3.5;
+}
+
+/* Icon (Square, 32px) */
+.btn-size-icon {
+  @apply size-8 rounded-xl p-0;
+
+  mat-icon {
+    width: 1rem !important;
+    height: 1rem !important;
+    min-width: 1rem !important;
+    min-height: 1rem !important;
+    font-size: 1rem !important;
+    line-height: 1rem !important;
+
+    svg {
+      width: 1rem !important;
+      height: 1rem !important;
+    }
+  }
+}
+
+/* Icon Extra Small (24px) */
+.btn-size-icon-xs {
+  @apply size-6 rounded-lg p-0;
+
+  mat-icon {
+    width: 0.75rem !important;
+    height: 0.75rem !important;
+    min-width: 0.75rem !important;
+    min-height: 0.75rem !important;
+    font-size: 0.75rem !important;
+    line-height: 0.75rem !important;
+
+    svg {
+      width: 0.75rem !important;
+      height: 0.75rem !important;
+    }
+  }
+}
+
+/* Icon Small (28px) */
+.btn-size-icon-sm {
+  @apply size-7 rounded-lg p-0;
+
+  mat-icon {
+    width: 0.875rem !important;
+    height: 0.875rem !important;
+    min-width: 0.875rem !important;
+    min-height: 0.875rem !important;
+    font-size: 0.875rem !important;
+    line-height: 0.875rem !important;
+
+    svg {
+      width: 0.875rem !important;
+      height: 0.875rem !important;
+    }
+  }
+}
+
+/* Icon Large (36px) */
+.btn-size-icon-lg {
+  @apply size-9 rounded-xl p-0;
+
+  mat-icon {
+    width: 1.25rem !important;
+    height: 1.25rem !important;
+    min-width: 1.25rem !important;
+    min-height: 1.25rem !important;
+    font-size: 1.25rem !important;
+    line-height: 1.25rem !important;
+
+    svg {
+      width: 1.25rem !important;
+      height: 1.25rem !important;
+    }
+  }
+}
+
+/* Full Width */
+.btn-full-width {
+  @apply w-full;
+}
+
+/* ============================================================================
+   Variant + Color Combinations - Tailwind Based
+   ============================================================================ */
+
+/* PRIMARY Color */
+.btn-variant-default.btn-color-primary {
+  @apply bg-primary text-on-primary;
+  @apply hover:bg-primary-600 active:bg-primary-700;
+
+  mat-icon svg {
+    @apply text-on-primary;
+  }
+}
+
+.btn-variant-outline.btn-color-primary {
+  @apply border-[1.5px] border-primary text-primary;
+  @apply hover:border-primary-600 hover:bg-primary-50 hover:text-primary-600;
+  @apply active:bg-primary-100;
+
+  mat-icon svg {
+    @apply text-primary;
+  }
+
+  &:hover mat-icon svg {
+    @apply text-primary-600;
+  }
+}
+
+.btn-variant-ghost.btn-color-primary,
+.btn-variant-link.btn-color-primary {
+  @apply text-primary;
+  @apply hover:bg-primary-50 active:bg-primary-100;
+
+  mat-icon svg {
+    @apply text-primary;
+  }
+}
+
+/* ACCENT Color (rebranded as SUCCESS) */
+.btn-variant-default.btn-color-success,
+.btn-variant-secondary.btn-color-success,
+.btn-variant-destructive.btn-color-success {
+  @apply bg-green-500 text-white;
+  @apply hover:bg-green-600 active:bg-green-700;
+
+  mat-icon svg {
+    @apply text-white;
+  }
+}
+
+.btn-variant-outline.btn-color-success {
+  @apply border-[1.5px] border-green-500 text-green-500;
+  @apply hover:border-green-600 hover:bg-green-50 hover:text-green-600;
+  @apply active:bg-green-100;
+
+  mat-icon svg {
+    @apply text-green-500;
+  }
+
+  &:hover mat-icon svg {
+    @apply text-green-600;
+  }
+}
+
+.btn-variant-ghost.btn-color-success,
+.btn-variant-link.btn-color-success {
+  @apply text-green-500;
+  @apply hover:bg-green-50 active:bg-green-100;
+
+  mat-icon svg {
+    @apply text-green-500;
+  }
+}
+
+/* WARNING Color */
+.btn-variant-default.btn-color-warning,
+.btn-variant-secondary.btn-color-warning,
+.btn-variant-destructive.btn-color-warning {
+  @apply bg-yellow-500 text-gray-900;
+  @apply hover:bg-yellow-600 active:bg-yellow-700;
+
+  mat-icon svg {
+    @apply text-gray-900;
+  }
+}
+
+.btn-variant-outline.btn-color-warning {
+  @apply border-[1.5px] border-yellow-500 text-yellow-600;
+  @apply hover:border-yellow-600 hover:bg-yellow-50;
+  @apply active:bg-yellow-100;
+
+  mat-icon svg {
+    @apply text-yellow-600;
+  }
+}
+
+.btn-variant-ghost.btn-color-warning,
+.btn-variant-link.btn-color-warning {
+  @apply text-yellow-600;
+  @apply hover:bg-yellow-50 active:bg-yellow-100;
+
+  mat-icon svg {
+    @apply text-yellow-600;
+  }
+}
+
+/* DANGER Color (using warn theme) */
+.btn-variant-default.btn-color-danger,
+.btn-variant-secondary.btn-color-danger,
+.btn-variant-destructive.btn-color-danger {
+  @apply bg-warn text-on-warn;
+  @apply hover:bg-warn-700 active:bg-warn-800;
+
+  mat-icon svg {
+    @apply text-on-warn;
+  }
+}
+
+.btn-variant-outline.btn-color-danger {
+  @apply border-[1.5px] border-warn text-warn;
+  @apply hover:border-warn-700 hover:bg-red-50 hover:text-warn-700;
+  @apply active:bg-red-100;
+
+  mat-icon svg {
+    @apply text-warn;
+  }
+
+  &:hover mat-icon svg {
+    @apply text-warn-700;
+  }
+}
+
+.btn-variant-ghost.btn-color-danger,
+.btn-variant-link.btn-color-danger {
+  @apply text-warn;
+  @apply hover:bg-red-50 active:bg-red-100;
+
+  mat-icon svg {
+    @apply text-warn;
+  }
+}
+
+/* INFO Color */
+.btn-variant-default.btn-color-info,
+.btn-variant-secondary.btn-color-info,
+.btn-variant-destructive.btn-color-info {
+  @apply bg-blue-500 text-white;
+  @apply hover:bg-blue-600 active:bg-blue-700;
+
+  mat-icon svg {
+    @apply text-white;
+  }
+}
+
+.btn-variant-outline.btn-color-info {
+  @apply border-[1.5px] border-blue-500 text-blue-500;
+  @apply hover:border-blue-600 hover:bg-blue-50 hover:text-blue-600;
+  @apply active:bg-blue-100;
+
+  mat-icon svg {
+    @apply text-blue-500;
+  }
+
+  &:hover mat-icon svg {
+    @apply text-blue-600;
+  }
+}
+
+.btn-variant-ghost.btn-color-info,
+.btn-variant-link.btn-color-info {
+  @apply text-blue-500;
+  @apply hover:bg-blue-50 active:bg-blue-100;
+
+  mat-icon svg {
+    @apply text-blue-500;
+  }
+}
+
+/* NEUTRAL Color (using accent/slate) */
+.btn-variant-default.btn-color-neutral,
+.btn-variant-secondary.btn-color-neutral,
+.btn-variant-destructive.btn-color-neutral {
+  @apply bg-accent text-on-accent;
+  @apply hover:bg-accent-700 active:bg-accent-800;
+
+  mat-icon svg {
+    @apply text-on-accent;
+  }
+}
+
+.btn-variant-outline.btn-color-neutral {
+  @apply border-[1.5px] border-gray-300 text-gray-700;
+  @apply hover:border-gray-400 hover:bg-gray-50;
+  @apply active:bg-gray-100;
+
+  mat-icon svg {
+    @apply text-gray-700;
+  }
+}
+
+.btn-variant-ghost.btn-color-neutral,
+.btn-variant-link.btn-color-neutral {
+  @apply text-gray-700;
+  @apply hover:bg-gray-100 active:bg-gray-200;
+
+  mat-icon svg {
+    @apply text-gray-700;
+  }
+}
+
+/* Dark mode adjustments */
+.dark {
+  .btn-variant-outline.btn-color-neutral {
+    @apply border-gray-600 text-gray-300;
+    @apply hover:border-gray-500 hover:bg-gray-800;
+    @apply active:bg-gray-700;
+
+    mat-icon svg {
+      @apply text-gray-300;
+    }
+  }
+
+  .btn-variant-ghost.btn-color-neutral,
+  .btn-variant-link.btn-color-neutral {
+    @apply text-gray-300;
+    @apply hover:bg-gray-800 active:bg-gray-700;
+
+    mat-icon svg {
+      @apply text-gray-300;
+    }
+  }
+}
+
+/* Link Variant - Underline on Hover */
+.btn-variant-link:hover:not(:disabled) .btn-text {
+  @apply underline;
+}
+
+/* Loading State */
+.btn-loading {
+  @apply pointer-events-none;
+}
+
+/* ============================================================================
+   Shadow Variants - Tailwind Based
+   ============================================================================ */
+
+/* Small Shadow */
+.btn-shadow-sm {
+  @apply shadow-sm;
+  @apply hover:shadow-md;
+}
+
+/* Medium Shadow */
+.btn-shadow-md {
+  @apply shadow-md;
+  @apply hover:shadow-lg;
+}
+
+/* Large Shadow */
+.btn-shadow-lg {
+  @apply shadow-lg;
+  @apply hover:shadow-xl;
+}
+
+/* Extra Large Shadow */
+.btn-shadow-xl {
+  @apply shadow-xl;
+  @apply hover:shadow-2xl;
+}

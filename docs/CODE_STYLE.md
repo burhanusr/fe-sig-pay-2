@@ -1,0 +1,107 @@
+# Frontend (Angular 19) Code Style Guide — `fe-sig-pay-2`
+
+This code style applies to the `fe-sig-pay-2` frontend project (Angular 19 + Fuse 21 + Tailwind CSS + Angular Material).
+
+## 1. Guiding Principles
+
+1. **Strict Angular 19 Compliance:** Use Angular v19 APIs exclusively. Do not use experimental v20 features.
+2. **Performance First:** Zoneless-compatible change detection with strict `ChangeDetectionStrategy.OnPush` is mandatory on all components.
+3. **Domain Vocabulary Discipline:** All routes, folders, components, services, interfaces, and UI labels MUST follow [GLOSSARY.md](./GLOSSARY.md) (`Payment`, `PaymentAttempt`, `Tenant`, `Vendor`, `VendorAccount`, `PaymentMethod`, `PaymentChannel`, `VendorChannel`, `VendorCallback`, `WebhookDelivery`, `AdminPortal`, `HostedCheckout`, `CheckoutSDK`). Never use `_Avoid_` terms (`Transaction`, `Order`, `Merchant`, `Client`, `Gateway`).
+
+## 2. Code Rules (TypeScript / HTML)
+
+1. **Casing Strictness:** All TypeScript interfaces, DTOs, query parameters, template bindings, JSON payloads, and JSON responses **MUST use strict `camelCase`** (e.g. `isActive`, `perPage`, `referenceId`, `externalOrderId`, `validationErrors`, `errorCode` — NOT `is_active`, `per_page`, or `validation_errors`).
+   - *Exception:* Standard Laravel pagination metadata fields returned inside `PaginatedResponse<T>` (`current_page`, `per_page`, `last_page`, `total`, etc.) match the backend envelope 1-to-1 as defined in [API_CONTRACT.md](../../be-sig-pay-2/docs/API_CONTRACT.md).
+2. **Private Members Prefix:** ALWAYS use a leading underscore `_` for `private` variables, properties, and methods (e.g. `private readonly _apiService = inject(ApiService);`, `private _fetchPayments(): void { ... }`). Do NOT use leading underscores for `protected` or `public` members.
+3. **Direct Contract Matching:** Because `be-sig-pay-2` API Resources output strict `camelCase`, frontend interfaces in `<module>.types.ts` match the API Resource 1-to-1 directly. Do NOT create defensive `snake_to_camel` mapping layers.
+4. **Dependency Injection:** ALWAYS use the `inject()` function for dependencies. NEVER use constructor parameter injection.
+
+   ```typescript
+   // Good
+   private readonly _apiService = inject(ApiService);
+   private readonly _toastr = inject(ToastrService);
+   protected readonly payments = signal<Payment[]>([]);
+
+   private _fetchPayments(): void {
+     // ...
+   }
+
+   // Bad
+   constructor(private apiService: ApiService) {}
+   ```
+
+5. **Subscription Hygiene:** Always clean up long-lived subscriptions (HTTP polling, router events, valueChanges) with `takeUntilDestroyed()`.
+6. **Formatting:** Run Prettier (configured with `prettier-plugin-organize-imports` and `prettier-plugin-tailwindcss`) on all modified `.ts`, `.html`, and `.scss` files.
+
+## 3. Components & State Management
+
+1. **Standalone Default:** All components must be standalone (`standalone: true` or Angular 19 default). Never create `NgModule`s.
+2. **Change Detection:** Every `@Component` MUST explicitly declare `changeDetection: ChangeDetectionStrategy.OnPush`.
+3. **Encapsulation & Prefix:** Members accessed by the template must be `protected readonly` or `public` (no leading underscore). Internal dependencies, properties, and helper methods must be `private` with a leading underscore (e.g. `private readonly _toastr = inject(ToastrService);`, `private _resetState(): void { ... }`).
+4. **Signals:** Use `signal()`, `computed()`, `input()`, and `output()` for reactive state and component I/O. Do NOT use `mutate`; use `set()` or `update()`.
+5. **Control Flow:** Use native `@if`, `@for (item of items; track item.id)`, and `@switch`. NEVER use `*ngIf`, `*ngFor`, `*ngSwitch`, `ngClass`, `ngStyle`, or `CommonModule`.
+6. **Dynamic Class Bindings:** When binding multiple dynamic/conditional classes on an element, do NOT stack multiple repeated `[class.<name>]` bindings. Instead, use native `[class]` object syntax with **exactly one class per property key** (do NOT group multiple space-separated classes into a single key). For a single isolated class toggle, `[class.<name>]="condition"` is acceptable. NEVER use `ngClass`.
+
+   ```html
+   <!-- Good: Native [class] object binding with one class per property -->
+   <button
+     type="button"
+     [class]="{
+       'bg-white': isSandbox(),
+       'text-primary-800': isSandbox(),
+       'shadow-xs': isSandbox(),
+       'dark:bg-gray-800': isSandbox(),
+       'text-gray-500': !isSandbox()
+     }"
+   >
+     Sandbox
+   </button>
+
+   <!-- Bad: Stacking multiple individual [class.<name>] bindings -->
+   <button
+     type="button"
+     [class.bg-white]="isSandbox()"
+     [class.text-primary-800]="isSandbox()"
+   >
+     Sandbox
+   </button>
+
+   <!-- Bad: Grouping multiple space-separated classes into one property key -->
+   <button
+     type="button"
+     [class]="{
+       'bg-white text-primary-800 shadow-xs': isSandbox(),
+       'text-gray-500': !isSandbox()
+     }"
+   >
+     Sandbox
+   </button>
+   ```
+
+7. **Shared UI Primitives:** Reuse existing components from `src/app/shared/components/` before building new UI primitives:
+   - `app-button` (`app/shared/components/button`)
+   - `app-badge` (`app/shared/components/badge`)
+   - `app-chip` (`app/shared/components/chip`)
+   - `app-dialog` (`app/shared/components/dialog`)
+   - `app-toastr` + `ToastrService` (`app/shared/components/toastr`)
+8. **Internationalization (`Transloco`):** Place user-facing copy in `public/i18n/en.json` (default) and `public/i18n/id.json` using `@jsverse/transloco` (`TranslocoPipe` / `TranslocoDirective` / `TranslocoService`).
+
+## 4. Forms & API Communication
+
+1. **Reactive Forms Only:** Always use strongly typed Reactive Forms (`NonNullableFormBuilder` / `FormBuilder`, `FormGroup`, `FormControl`). NEVER use template-driven forms (`[(ngModel)]`).
+2. **ApiService Exclusively:** Never inject `HttpClient` directly in domain/feature services. Always inject and use `ApiService` from `app/core/api`:
+   - `getPaginated<T[]>(url, params)`
+   - `getData<T>(url, params)`
+   - `postData<T>(url, body)`
+   - `putData<T>(url, body)`
+   - `patchData<T>(url, body)`
+   - `deleteData(url)`
+3. **Pagination & Query Contract:** All paginated list queries MUST use `be-sig-pay-2` strict `camelCase` query keys: `page`, `perPage`, `search`, `sortField`, `sortDirection`, plus module-specific filters (never `pageSize`).
+4. **Status Mutations:** All status changes (activate/deactivate **Vendor**, **VendorAccount**, **PaymentMethod**, **PaymentChannel**, **VendorChannel**, **Tenant**) MUST use HTTP `PUT` via `this._apiService.putData(`${url}/status`, { isActive })`.
+5. **Error Handling:** Read structured backend errors via `ApiError` (`errorCode`, `message`, `validationErrors`, `requestId`, `status`) matching `be-sig-pay-2`'s `ApiExceptionHandler` envelope. Surface field-level `validationErrors` on the corresponding Reactive Form controls and general errors via `ToastrService`.
+
+## 5. Security & Testing Hygiene
+
+1. **Zero Cardholder Data:** Never create form controls or types for PAN, CVV, or card expiry. `CREDIT_CARD` payments strictly execute via `REDIRECT_URL` or auto-submitted `FORM_POST` to vendor-hosted pages.
+2. **One-Time Secrets:** Keep `secretKey`, `sandboxSecretKey`, and `prodSecretKey` strictly in transient component signals inside the reveal modal; clear immediately on close and never write to browser storage or console logs.
+3. **Unit Tests (Vitest):** Write focused unit tests (`*.spec.ts`) for pure logic helpers (checkout routing, cancel/switch guards, RBAC checks, form mappers) and domain services using Vitest (target test runner configured in Foundation F3).

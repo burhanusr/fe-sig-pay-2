@@ -1,0 +1,40 @@
+<button
+  [type]="type()"
+  [disabled]="disabled() || loading()"
+  [attr.aria-label]="ariaLabel()"
+  [attr.aria-expanded]="ariaExpanded()"
+  [attr.aria-haspopup]="ariaHasPopup()"
+  [class]="getButtonClasses()"
+  [matTooltip]="tooltip()"
+  (click)="onButtonClick($event)"
+  class="app-button"
+>
+  <span
+    class="btn-content"
+    [class.icon-left]="hasIcon() && iconPosition() === 'left' && !isIconOnly()"
+    [class.icon-right]="hasIcon() && iconPosition() === 'right' && !isIconOnly()"
+    [class.icon-only]="isIconOnly()"
+    [class.loading]="loading()"
+  >
+    @if (loading()) {
+      <span class="btn-spinner"></span>
+    }
+
+    @if (!loading() && (hasIcon() || isIconOnly())) {
+      <span
+        class="btn-icon"
+        [class.btn-icon-start]="!isIconOnly() && iconPosition() === 'left'"
+        [class.btn-icon-end]="!isIconOnly() && iconPosition() === 'right'"
+        [class.btn-icon-only]="isIconOnly()"
+      >
+        <ng-content select="[icon]"></ng-content>
+      </span>
+    }
+
+    @if (!isIconOnly()) {
+      <span class="btn-text">
+        <ng-content></ng-content>
+      </span>
+    }
+  </span>
+</button>

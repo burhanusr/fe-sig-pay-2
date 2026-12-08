@@ -1,0 +1,122 @@
+<div class="bg-card flex min-h-0 w-full flex-col" [class]="containerClasses()">
+  <!-- Header -->
+  <div
+    class="flex h-14 flex-shrink-0 items-center justify-between px-4 text-primary"
+    [class]="headerClass()"
+  >
+    <div class="flex items-center gap-3">
+      <div class="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary shadow-md">
+        @if (icon()) {
+          <mat-icon class="text-on-primary">{{ icon() }}</mat-icon>
+        }
+        @if (svgIcon()) {
+          <mat-icon class="text-on-primary icon-size-4" [svgIcon]="svgIcon()"></mat-icon>
+        }
+      </div>
+      <h2 class="truncate text-lg font-semibold">{{ title() }}</h2>
+    </div>
+
+    <div class="flex items-center gap-1">
+      <ng-content select="[dialog-header-actions]"></ng-content>
+      @if (allowFullscreen()) {
+        <app-button
+          variant="ghost"
+          size="icon-sm"
+          color="neutral"
+          [tooltip]="isFullscreen() ? 'Keluar fullscreen' : 'Fullscreen'"
+          [disabled]="isAnyActionLoading()"
+          (buttonClick)="toggleFullscreen()"
+        >
+          <mat-icon
+            icon
+            class="text-current icon-size-5"
+            [svgIcon]="
+              isFullscreen()
+                ? 'heroicons_outline:arrows-pointing-in'
+                : 'heroicons_outline:arrows-pointing-out'
+            "
+          ></mat-icon>
+        </app-button>
+      }
+      <app-button
+        variant="ghost"
+        size="icon-sm"
+        color="neutral"
+        ariaLabel="Close"
+        [disabled]="isAnyActionLoading()"
+        (buttonClick)="onClose()"
+      >
+        <mat-icon
+          icon
+          class="text-current icon-size-5"
+          svgIcon="heroicons_outline:x-mark"
+        ></mat-icon>
+      </app-button>
+    </div>
+  </div>
+
+  <!-- Dynamic Content -->
+  <div [class]="resolvedContentClass()" cdkScrollable>
+    <ng-content></ng-content>
+  </div>
+
+  <!-- Footer -->
+  @if (showFooter()) {
+    <div
+      class="relative flex flex-shrink-0 items-center justify-end gap-3 py-3 pl-6 pr-3 sm:pl-5 sm:pr-5"
+      [class]="footerClass()"
+    >
+      @if (showUnsavedBar()) {
+        <div class="mr-auto flex items-center gap-1.5 text-amber-800">
+          <div class="size-1.5 shrink-0 animate-pulse rounded-full bg-amber-500"></div>
+          <span class="text-sm font-medium leading-none">{{ unsavedMessage() }}</span>
+        </div>
+      }
+
+      <div class="flex items-center space-x-2">
+        @if (showUnsavedBar()) {
+          <app-button
+            variant="outline"
+            size="sm"
+            color="danger"
+            [disabled]="isAnyActionLoading()"
+            (buttonClick)="onReset()"
+          >
+            Discard
+          </app-button>
+        }
+        @if (showCancel()) {
+          <app-button
+            variant="outline"
+            size="sm"
+            color="neutral"
+            [disabled]="isAnyActionLoading()"
+            (buttonClick)="onClose()"
+          >
+            {{ cancelText() }}
+          </app-button>
+        }
+        @for (action of actions(); track action.id) {
+          <app-button
+            [variant]="action.variant ?? 'default'"
+            size="sm"
+            [color]="getButtonColor(action)"
+            [disabled]="!!action.disabled"
+            [loading]="!!action.loading"
+            [hasIcon]="!!(action.icon || action.svgIcon)"
+            [customClass]="action.class ?? ''"
+            (buttonClick)="executeAction(action)"
+          >
+            @if (action.icon) {
+              <mat-icon icon>{{ action.icon }}</mat-icon>
+            }
+            @if (action.svgIcon) {
+              <mat-icon icon [svgIcon]="action.svgIcon"></mat-icon>
+            }
+            {{ action.label }}
+          </app-button>
+        }
+      </div>
+    </div>
+  }
+</div>

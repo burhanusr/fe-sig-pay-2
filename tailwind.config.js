@@ -6,28 +6,15 @@ const generatePalette = require(
 );
 
 /**
- * Custom palettes
- *
- * Uses the generatePalette helper method to generate
- * Tailwind-like color palettes automatically
- */
-const customPalettes = {
-    brand: generatePalette('#2196F3'),
-};
-
-/**
  * Themes
  */
 const themes = {
     // Default theme is required for theming system to work correctly!
     default: {
-        primary: {
-            ...colors.indigo,
-            DEFAULT: colors.indigo[600],
-        },
+        primary: generatePalette('#1E3A8A'),
         accent: {
             ...colors.slate,
-            DEFAULT: colors.slate[800],
+            DEFAULT: colors.slate[900],
         },
         warn: {
             ...colors.red,
@@ -36,29 +23,6 @@ const themes = {
         'on-warn': {
             500: colors.red['50'],
         },
-    },
-    // Rest of the themes will use the 'default' as the base
-    // theme and will extend it with their given configuration.
-    brand: {
-        primary: customPalettes.brand,
-    },
-    teal: {
-        primary: {
-            ...colors.teal,
-            DEFAULT: colors.teal[600],
-        },
-    },
-    rose: {
-        primary: colors.rose,
-    },
-    purple: {
-        primary: {
-            ...colors.purple,
-            DEFAULT: colors.purple[600],
-        },
-    },
-    amber: {
-        primary: colors.amber,
     },
 };
 
@@ -99,6 +63,19 @@ const config = {
             },
             colors: {
                 gray: colors.slate,
+                navy: {
+                    950: '#0B1120',
+                    900: '#0F172A',
+                    800: '#1E3A8A',
+                },
+                royal: {
+                    500: '#3B82F6',
+                    600: '#2563EB',
+                    700: '#1D4ED8',
+                },
+                canvas: '#F8FAFC',
+                surface: '#FFFFFF',
+                ink: '#1E293B',
             },
             flex: {
                 0: '0 0 auto',

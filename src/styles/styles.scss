@@ -2,3 +2,10 @@
 /*  @ Import/write your custom styles here.
 /*  @ Styles from this file will override 'vendors.scss' and Fuse's base styles.
 /* ----------------------------------------------------------------------------------------------------- */
+
+body.light,
+.light,
+.dark .light {
+    --fuse-bg-default: #F8FAFC;
+    --fuse-bg-default-rgb: 248, 250, 252;
+}
