@@ -22,10 +22,14 @@ import { ApiError } from 'app/core/api/api.types';
 import { DialogComponent } from 'app/shared/components/dialog/dialog.component';
 import { DialogAction } from 'app/shared/components/dialog/dialog.types';
 import { ToastrService } from 'app/shared/components/toastr/toastr.service';
-import { finalize, forkJoin } from 'rxjs';
+import { finalize } from 'rxjs';
 import { VendorsService } from '../../../vendors/vendors.service';
 import { TenantsService } from '../../tenants.service';
-import { Tenant, TenantCreated } from '../../tenants.types';
+import {
+  Tenant,
+  TenantCreated,
+  TenantEnvironment,
+} from '../../tenants.types';
 import {
   applyTenantValidationErrors,
   buildTenantCreatePayload,
@@ -79,8 +83,38 @@ export class TenantFormDialogComponent implements OnInit {
   protected readonly isEditMode = Boolean(this.tenant);
   protected readonly submitting = signal<boolean>(false);
   protected readonly loadingOptions = signal<boolean>(false);
-  protected readonly sandboxOptions = signal<TenantVendorAccountOption[]>([]);
-  protected readonly prodOptions = signal<TenantVendorAccountOption[]>([]);
+  protected readonly allVendorAccounts = signal<TenantVendorAccountOption[]>(
+    []
+  );
+  protected readonly selectedEnvironment = signal<TenantEnvironment>(
+    this.tenant?.environment ?? 'sandbox'
+  );
+
+  protected readonly environmentOptions: ReadonlyArray<{
+    value: TenantEnvironment;
+    label: string;
+  }> = [
+    { value: 'sandbox', label: 'Sandbox' },
+    { value: 'production', label: 'Production' },
+  ];
+
+  protected readonly vendorAccountOptions = computed<
+    TenantVendorAccountOption[]
+  >(() => {
+    const env = this.selectedEnvironment();
+    const filtered = this.allVendorAccounts().filter((va) =>
+      va.environments?.includes(env)
+    );
+
+    if (this.isEditMode) {
+      return mergeBoundVendorAccountOption(
+        filtered,
+        this.tenant?.vendorAccount
+      );
+    }
+
+    return filtered;
+  });
 
   protected readonly form = this._fb.group({
     name: this._fb.control(this.tenant?.name ?? '', [
@@ -94,26 +128,23 @@ export class TenantFormDialogComponent implements OnInit {
       },
       [Validators.required, Validators.pattern(SLUG_PATTERN)]
     ),
-    sandboxVendorAccountId: new FormControl<string | null>(
-      this.tenant?.sandboxVendorAccountId ?? null
+    environment: this._fb.control<TenantEnvironment>(
+      {
+        value: this.tenant?.environment ?? 'sandbox',
+        disabled: this.isEditMode,
+      },
+      [Validators.required]
     ),
-    sandboxWebhookUrl: new FormControl<string | null>(
-      this.tenant?.sandboxWebhookUrl ?? null,
+    vendorAccountId: new FormControl<string | null>(
+      this.tenant?.vendorAccountId ?? null,
+      [Validators.required]
+    ),
+    webhookUrl: new FormControl<string | null>(
+      this.tenant?.webhookUrl ?? null,
       [Validators.pattern(HTTP_URL_PATTERN)]
     ),
-    sandboxDefaultRedirectUrl: new FormControl<string | null>(
-      this.tenant?.sandboxDefaultRedirectUrl ?? null,
-      [Validators.pattern(HTTP_URL_PATTERN)]
-    ),
-    prodVendorAccountId: new FormControl<string | null>(
-      this.tenant?.prodVendorAccountId ?? null
-    ),
-    prodWebhookUrl: new FormControl<string | null>(
-      this.tenant?.prodWebhookUrl ?? null,
-      [Validators.pattern(HTTP_URL_PATTERN)]
-    ),
-    prodDefaultRedirectUrl: new FormControl<string | null>(
-      this.tenant?.prodDefaultRedirectUrl ?? null,
+    defaultRedirectUrl: new FormControl<string | null>(
+      this.tenant?.defaultRedirectUrl ?? null,
       [Validators.pattern(HTTP_URL_PATTERN)]
     ),
   });
@@ -137,6 +168,24 @@ export class TenantFormDialogComponent implements OnInit {
   ]);
 
   ngOnInit(): void {
+    this.form.controls.environment.valueChanges
+      .pipe(takeUntilDestroyed(this._destroyRef))
+      .subscribe((env) => {
+        this.selectedEnvironment.set(env);
+
+        if (!this.isEditMode) {
+          const currentAccountId = this.form.controls.vendorAccountId.value;
+          if (currentAccountId) {
+            const stillSupported = this.vendorAccountOptions().some(
+              (opt) => opt.id === currentAccountId
+            );
+            if (!stillSupported) {
+              this.form.controls.vendorAccountId.setValue(null);
+            }
+          }
+        }
+      });
+
     this._loadVendorAccountOptions();
   }
 
@@ -192,57 +241,26 @@ export class TenantFormDialogComponent implements OnInit {
   private _loadVendorAccountOptions(): void {
     this.loadingOptions.set(true);
 
-    forkJoin({
-      sandbox: this._vendorsService.getVendorAccounts({
-        environment: 'sandbox',
-        perPage: 100,
-      }),
-      production: this._vendorsService.getVendorAccounts({
-        environment: 'production',
-        perPage: 100,
-      }),
-    })
+    this._vendorsService
+      .getVendorAccounts({ perPage: 100 })
       .pipe(
         takeUntilDestroyed(this._destroyRef),
         finalize(() => this.loadingOptions.set(false))
       )
       .subscribe({
-        next: ({ sandbox, production }) => {
-          const sbOptions: TenantVendorAccountOption[] = (
-            sandbox.data ?? []
-          ).map((va) => ({
-            id: va.id,
-            code: va.vendor?.code ?? va.id,
-            name: va.name,
-          }));
-          const prOptions: TenantVendorAccountOption[] = (
-            production.data ?? []
-          ).map((va) => ({
-            id: va.id,
-            code: va.vendor?.code ?? va.id,
-            name: va.name,
-          }));
-
-          this.sandboxOptions.set(
-            mergeBoundVendorAccountOption(
-              sbOptions,
-              this.tenant?.sandboxVendorAccount
-            )
-          );
-          this.prodOptions.set(
-            mergeBoundVendorAccountOption(
-              prOptions,
-              this.tenant?.prodVendorAccount
-            )
+        next: (res) => {
+          const accounts = res.data ?? [];
+          this.allVendorAccounts.set(
+            accounts.map((va) => ({
+              id: va.id,
+              code: va.vendor?.code ?? va.id,
+              name: va.name,
+              environments: va.environments,
+            }))
           );
         },
         error: () => {
-          this.sandboxOptions.set(
-            mergeBoundVendorAccountOption([], this.tenant?.sandboxVendorAccount)
-          );
-          this.prodOptions.set(
-            mergeBoundVendorAccountOption([], this.tenant?.prodVendorAccount)
-          );
+          this.allVendorAccounts.set([]);
           this._toastr.error('Failed to load vendor account options.');
         },
       });

@@ -27,7 +27,7 @@ export interface VendorAccount {
   vendor?: Vendor;
   code: string;
   name: string;
-  environment: VendorEnvironment;
+  environments: VendorEnvironment[];
   createdAt?: string;
   updatedAt?: string;
 }
@@ -79,7 +79,6 @@ export type VendorQueryParams = QueryParams<VendorFilterState>;
 
 export interface VendorAccountFilterState {
   vendorId?: string;
-  environment?: VendorEnvironment;
 }
 export type VendorAccountQueryParams = QueryParams<VendorAccountFilterState>;
 

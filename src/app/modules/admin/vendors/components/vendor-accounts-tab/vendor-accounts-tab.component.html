@@ -22,19 +22,6 @@
           }
         </mat-select>
       </mat-form-field>
-
-      <mat-form-field
-        class="fuse-mat-small w-40"
-        floatLabel="always"
-        subscriptSizing="dynamic"
-      >
-        <mat-label>Environment</mat-label>
-        <mat-select [formControl]="environmentFilter">
-          <mat-option value="all">All Environments</mat-option>
-          <mat-option value="sandbox">SANDBOX</mat-option>
-          <mat-option value="production">PRODUCTION</mat-option>
-        </mat-select>
-      </mat-form-field>
     </div>
   </app-data-toolbar>
 
@@ -90,13 +77,15 @@
             }
           </div>
         }
-        @case ('environment') {
-          <app-badge
-            [label]="
-              row.environment === 'production' ? 'PRODUCTION' : 'SANDBOX'
-            "
-            [color]="row.environment === 'production' ? 'primary' : 'warn'"
-          />
+        @case ('environments') {
+          <div class="flex flex-wrap gap-1">
+            @for (env of row.environments; track env) {
+              <app-badge
+                [label]="env === 'production' ? 'PRODUCTION' : 'SANDBOX'"
+                [color]="env === 'production' ? 'primary' : 'warn'"
+              />
+            }
+          </div>
         }
         @case ('updatedAt') {
           <span class="text-secondary text-xs">

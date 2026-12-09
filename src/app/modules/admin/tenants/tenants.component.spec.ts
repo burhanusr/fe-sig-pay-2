@@ -6,7 +6,11 @@ import { ToastrService } from 'app/shared/components/toastr/toastr.service';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { TenantStatusConfirmDialogComponent } from './components/tenant-status-confirm-dialog/tenant-status-confirm-dialog.component';
-import { TenantsComponent } from './tenants.component';
+import {
+  TenantQuickFilter,
+  TenantReadinessStep,
+  TenantsComponent,
+} from './tenants.component';
 import { TenantsService } from './tenants.service';
 import { Tenant } from './tenants.types';
 
@@ -15,22 +19,17 @@ describe('TenantsComponent', () => {
     id: 'tenant-1',
     name: 'SIG ERP',
     appId: 'sig-erp',
-    sandboxApiKey: 'pk_test_123',
-    prodApiKey: 'pk_live_123',
-    sandboxVendorAccountId: 'va-1',
-    prodVendorAccountId: null,
-    sandboxVendorAccount: {
+    environment: 'sandbox',
+    apiKey: 'pk_test_123',
+    vendorAccountId: 'va-1',
+    vendorAccount: {
       id: 'va-1',
-      code: 'MIDTRANS_SBX',
-      name: 'Midtrans Sandbox',
-      environment: 'sandbox',
-      isActive: true,
+      code: 'SIMULATOR_DEFAULT',
+      name: 'Simulator Default',
+      environments: ['sandbox'],
     },
-    prodVendorAccount: null,
-    sandboxWebhookUrl: null,
-    prodWebhookUrl: null,
-    sandboxDefaultRedirectUrl: null,
-    prodDefaultRedirectUrl: null,
+    webhookUrl: 'https://erp.example.com/webhooks/sig-pay',
+    defaultRedirectUrl: null,
     isActive: true,
     createdAt: '2026-12-08T00:00:00Z',
     updatedAt: '2026-12-08T00:00:00Z',
@@ -104,12 +103,13 @@ describe('TenantsComponent', () => {
     return component;
   }
 
-  it('disables canManage when user lacks tenants.manage while loading tenants', () => {
+  it('fetches tenants exactly once on init and disables canManage when user lacks tenants.manage', () => {
     const component = setup(false) as unknown as {
       canManage: () => boolean;
       tenants: () => Tenant[];
     };
 
+    expect(tenantsServiceMock.getTenants).toHaveBeenCalledTimes(1);
     expect(component.canManage()).toBe(false);
     expect(component.tenants()).toEqual([sampleTenant]);
   });
@@ -154,5 +154,59 @@ describe('TenantsComponent', () => {
       true
     );
     expect(toastrMock.success).toHaveBeenCalled();
+  });
+
+  it('wires segmented quick filters (All / Production / Sandbox / Inactive) to environment and isActive query params', () => {
+    const component = setup(true) as unknown as {
+      setQuickFilter: (value: TenantQuickFilter) => void;
+    };
+
+    component.setQuickFilter('production');
+    expect(tenantsServiceMock.getTenants).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        environment: 'production',
+        isActive: undefined,
+        page: 1,
+      })
+    );
+
+    component.setQuickFilter('sandbox');
+    expect(tenantsServiceMock.getTenants).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        environment: 'sandbox',
+        isActive: undefined,
+        page: 1,
+      })
+    );
+
+    component.setQuickFilter('inactive');
+    expect(tenantsServiceMock.getTenants).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        environment: undefined,
+        isActive: false,
+        page: 1,
+      })
+    );
+
+    component.setQuickFilter('all');
+    expect(tenantsServiceMock.getTenants).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        environment: undefined,
+        isActive: undefined,
+        page: 1,
+      })
+    );
+  });
+
+  it('computes 3-step readiness for vendorAccount, webhookUrl, and defaultRedirectUrl', () => {
+    const component = setup(false) as unknown as {
+      getReadinessSteps: (tenant: Tenant) => TenantReadinessStep[];
+      getReadinessCount: (tenant: Tenant) => number;
+    };
+
+    const steps = component.getReadinessSteps(sampleTenant);
+    expect(steps).toHaveLength(3);
+    expect(steps.map((s) => s.configured)).toEqual([true, true, false]);
+    expect(component.getReadinessCount(sampleTenant)).toBe(2);
   });
 });

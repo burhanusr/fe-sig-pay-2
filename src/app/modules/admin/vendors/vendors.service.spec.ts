@@ -65,11 +65,10 @@ describe('VendorsService', () => {
     );
   });
 
-  it('calls GET /v1/admin/vendor-accounts with vendorId and environment', () => {
+  it('calls GET /v1/admin/vendor-accounts with vendorId', () => {
     service
       .getVendorAccounts({
         vendorId: 'vendor-uuid-2',
-        environment: 'sandbox',
         perPage: 15,
       })
       .subscribe();
@@ -81,7 +80,6 @@ describe('VendorsService', () => {
         perPage: 15,
         search: undefined,
         vendorId: 'vendor-uuid-2',
-        environment: 'sandbox',
         sortField: undefined,
         sortDirection: undefined,
       }

@@ -1,0 +1,29 @@
+<div class="flex shrink-0 flex-col px-6 py-4 xl:px-8">
+  <!-- Top section -->
+  <div
+    class="flex w-full flex-col sm:flex-row sm:items-center sm:justify-between"
+    [class]="contentClass()"
+  >
+    <div class="min-w-0 flex-1">
+      <div class="flex items-center gap-4">
+        <div class="min-w-0 flex-1">
+          <h2
+            class="truncate text-xl font-extrabold tracking-tight dark:text-white"
+          >
+            {{ title() }}
+          </h2>
+          @if (subtitle()) {
+            <p class="text-secondary text-sm">
+              {{ subtitle() }}
+            </p>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions slot -->
+    <div class="mt-4 flex shrink-0 items-center gap-3 sm:ml-4 sm:mt-0">
+      <ng-content></ng-content>
+    </div>
+  </div>
+</div>

@@ -1,119 +1,531 @@
-<div class="flex flex-col gap-6 p-6 sm:p-8">
+<app-page-container>
   <app-page-header
     title="Tenants"
-    subtitle="Manage internal applications, Sandbox & Production vendor bindings, and API credentials."
+    subtitle="Manage internal applications, environment-scoped S2S credentials, and gateway routing."
   >
     @if (canManage()) {
       <app-button
-        variant="primary"
-        label="Add Tenant"
-        icon="heroicons_outline:plus"
-        (clicked)="openCreateDialog()"
-      />
+        variant="default"
+        color="primary"
+        [hasIcon]="true"
+        (buttonClick)="openCreateDialog()"
+      >
+        <mat-icon icon svgIcon="heroicons_outline:plus" class="icon-size-4" />
+        New Tenant
+      </app-button>
     }
   </app-page-header>
 
-  <app-data-toolbar
-    searchPlaceholder="Search by name or appId..."
-    (searchChange)="onSearchChange($event)"
-  >
-    <mat-form-field
-      class="fuse-mat-small w-44"
-      floatLabel="always"
-      subscriptSizing="dynamic"
-    >
-      <mat-label>Status</mat-label>
-      <mat-select [formControl]="statusFilterControl">
-        <mat-option value="all">All Statuses</mat-option>
-        <mat-option value="active">Active</mat-option>
-        <mat-option value="inactive">Inactive</mat-option>
-      </mat-select>
-    </mat-form-field>
-  </app-data-toolbar>
+  <app-page-content>
+    <div class="flex flex-col gap-5">
+      <!-- Tenants Directory Table -->
+      <section
+        aria-label="Tenants directory"
+        class="shadow-xs bg-card overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-700/80"
+      >
+        <!-- Integrated Card Header Bar -->
+        <div
+          class="flex flex-col gap-4 px-6 py-5 xl:flex-row xl:items-center xl:justify-between"
+        >
+          <div class="min-w-0">
+            <h3 class="text-default text-base font-semibold tracking-tight">
+              All tenants
+            </h3>
+            <p class="text-secondary mt-0.5 text-xs tabular-nums">
+              {{ total() }} {{ total() === 1 ? 'tenant' : 'tenants' }} &middot;
+              S2S credentials &amp; gateway routing
+            </p>
+          </div>
 
-  <app-data-table
-    [columns]="columns()"
-    [rows]="tenants()"
-    [loading]="loading()"
-    [pagination]="pagination()"
-    emptyTitle="No tenants found"
-    emptyDescription="Try adjusting your search or status filter."
-    (pageChange)="onPageChange($event)"
-    (sortChange)="onSortChange($event)"
-  >
-    <ng-template #rowTemplate let-tenant>
-      <td class="px-4 py-3 text-sm font-medium text-gray-900 dark:text-white">
-        {{ tenant.name }}
-      </td>
-      <td class="px-4 py-3 font-mono text-md text-gray-700 dark:text-gray-200">
-        {{ tenant.appId }}
-      </td>
-      <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
-        @if (tenant.sandboxVendorAccount; as va) {
-          <span>{{ va.name }}</span>
-          <span class="ml-1 font-mono text-xs text-gray-500 dark:text-gray-400">
-            ({{ va.code }})
-          </span>
-        } @else {
-          <span class="text-gray-400 dark:text-gray-500">Unassigned</span>
-        }
-      </td>
-      <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
-        @if (tenant.prodVendorAccount; as va) {
-          <span>{{ va.name }}</span>
-          <span class="ml-1 font-mono text-xs text-gray-500 dark:text-gray-400">
-            ({{ va.code }})
-          </span>
-        } @else {
-          <span class="text-gray-400 dark:text-gray-500">Unassigned</span>
-        }
-      </td>
-      <td class="px-4 py-3">
-        @if (tenant.isActive) {
-          <app-badge label="Active" variant="success" />
-        } @else {
-          <app-badge label="Inactive" variant="danger" />
-        }
-      </td>
-      <td class="px-4 py-3 text-right">
-        <div class="inline-flex items-center justify-end gap-2">
-          <app-button
-            variant="secondary"
-            size="sm"
-            label="View Detail"
-            (clicked)="openDetailDialog(tenant)"
-          />
-          @if (canManage()) {
-            <app-button
-              variant="secondary"
-              size="sm"
-              label="Edit"
-              (clicked)="openEditDialog(tenant)"
-            />
-            <app-button
-              variant="secondary"
-              size="sm"
-              label="Rotate Keys"
-              (clicked)="openRotateKeysDialog(tenant)"
-            />
-            @if (tenant.isActive) {
-              <app-button
-                variant="danger"
-                size="sm"
-                label="Deactivate"
-                (clicked)="toggleStatus(tenant)"
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Segmented Quick Filter -->
+            <div
+              class="inline-flex items-center rounded-xl bg-slate-100/90 p-1 dark:bg-slate-800/80"
+              role="group"
+              aria-label="Filter tenants by environment or status"
+            >
+              @for (option of quickFilterOptions; track option.key) {
+                <button
+                  type="button"
+                  class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-150"
+                  [class]="{
+                    'bg-card': quickFilter() === option.key,
+                    'text-default': quickFilter() === option.key,
+                    'shadow-xs': quickFilter() === option.key,
+                    'text-secondary': quickFilter() !== option.key,
+                    'hover:text-default': quickFilter() !== option.key,
+                  }"
+                  (click)="setQuickFilter(option.key)"
+                >
+                  <span>{{ option.label }}</span>
+                  @if (quickFilter() === option.key && !loading()) {
+                    <span
+                      class="text-xs font-normal tabular-nums text-slate-400 dark:text-slate-400"
+                    >
+                      {{ total() }}
+                    </span>
+                  }
+                </button>
+              }
+            </div>
+
+            <!-- Search Input -->
+            <div class="relative w-full sm:w-60">
+              <mat-icon
+                svgIcon="heroicons_outline:magnifying-glass"
+                class="text-hint pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 icon-size-4"
               />
-            } @else {
-              <app-button
-                variant="secondary"
-                size="sm"
-                label="Activate"
-                (clicked)="toggleStatus(tenant)"
+              <input
+                type="text"
+                [formControl]="searchControl"
+                placeholder="Search tenants"
+                aria-label="Search tenants by name or appId"
+                class="text-default bg-card w-full rounded-xl border border-slate-200/90 py-1.5 pl-9 pr-8 text-sm transition-colors placeholder:text-hint focus:border-primary-800 focus:outline-none focus:ring-2 focus:ring-primary-800/15 dark:border-slate-700"
               />
-            }
-          }
+              @if (searchControl.value) {
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  class="text-hint absolute right-2 top-1/2 flex -translate-y-1/2 items-center rounded p-0.5 transition-colors hover:text-default"
+                  (click)="clearSearch()"
+                >
+                  <mat-icon
+                    svgIcon="heroicons_mini:x-mark"
+                    class="icon-size-4"
+                  />
+                </button>
+              }
+            </div>
+
+            <!-- Refresh Button -->
+            <button
+              type="button"
+              class="text-default bg-card inline-flex items-center gap-1.5 rounded-xl border border-slate-200/90 px-3 py-1.5 text-xs font-medium transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-800/30 dark:border-slate-700 dark:hover:bg-slate-800"
+              (click)="onRefresh()"
+            >
+              <mat-icon
+                svgIcon="heroicons_outline:arrow-path"
+                class="text-secondary icon-size-4"
+              />
+              <span>Refresh</span>
+            </button>
+          </div>
         </div>
-      </td>
-    </ng-template>
-  </app-data-table>
-</div>
+
+        <!-- Table Area -->
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-left">
+            <thead>
+              <tr
+                class="border-y border-slate-200/70 bg-slate-50/70 text-xs font-medium text-slate-500 dark:border-slate-700/80 dark:bg-slate-800/40 dark:text-slate-400"
+              >
+                <th scope="col" class="px-6 py-3">
+                  <button
+                    type="button"
+                    class="inline-flex items-center gap-1 font-medium transition-colors hover:text-slate-900 dark:hover:text-slate-100"
+                    (click)="toggleSort('name')"
+                  >
+                    <span>Tenant</span>
+                    @if (sortField() === 'name') {
+                      <mat-icon
+                        svgIcon="heroicons_mini:chevron-up"
+                        class="transition-transform duration-150 icon-size-3.5"
+                        [class.rotate-180]="sortDirection() === 'desc'"
+                      />
+                    }
+                  </button>
+                </th>
+                <th scope="col" class="px-4 py-3">Vendor</th>
+                <th scope="col" class="px-4 py-3">
+                  <button
+                    type="button"
+                    class="inline-flex items-center gap-1 font-medium transition-colors hover:text-slate-900 dark:hover:text-slate-100"
+                    (click)="toggleSort('environment')"
+                  >
+                    <span>Environment</span>
+                    @if (sortField() === 'environment') {
+                      <mat-icon
+                        svgIcon="heroicons_mini:chevron-up"
+                        class="transition-transform duration-150 icon-size-3.5"
+                        [class.rotate-180]="sortDirection() === 'desc'"
+                      />
+                    }
+                  </button>
+                </th>
+                <th scope="col" class="px-4 py-3">Readiness</th>
+                <th scope="col" class="px-4 py-3">
+                  <button
+                    type="button"
+                    class="inline-flex items-center gap-1 font-medium transition-colors hover:text-slate-900 dark:hover:text-slate-100"
+                    (click)="toggleSort('updatedAt')"
+                  >
+                    <span>Updated</span>
+                    @if (sortField() === 'updatedAt') {
+                      <mat-icon
+                        svgIcon="heroicons_mini:chevron-up"
+                        class="transition-transform duration-150 icon-size-3.5"
+                        [class.rotate-180]="sortDirection() === 'desc'"
+                      />
+                    }
+                  </button>
+                </th>
+                <th scope="col" class="px-4 py-3">
+                  <button
+                    type="button"
+                    class="inline-flex items-center gap-1 font-medium transition-colors hover:text-slate-900 dark:hover:text-slate-100"
+                    (click)="toggleSort('isActive')"
+                  >
+                    <span>Status</span>
+                    @if (sortField() === 'isActive') {
+                      <mat-icon
+                        svgIcon="heroicons_mini:chevron-up"
+                        class="transition-transform duration-150 icon-size-3.5"
+                        [class.rotate-180]="sortDirection() === 'desc'"
+                      />
+                    }
+                  </button>
+                </th>
+                <th scope="col" class="px-6 py-3 text-right">Action</th>
+              </tr>
+            </thead>
+
+            <tbody
+              class="divide-y divide-slate-100 text-sm dark:divide-slate-800/80"
+            >
+              @if (loading() && tenants().length === 0) {
+                @for (row of [1, 2, 3, 4, 5]; track row) {
+                  <tr aria-busy="true">
+                    <td class="px-6 py-4">
+                      <div class="flex items-center gap-3">
+                        <div
+                          class="h-9 w-9 shrink-0 animate-pulse rounded-full bg-slate-200/80 dark:bg-slate-700/60"
+                        ></div>
+                        <div class="flex flex-col gap-1.5">
+                          <div
+                            class="h-3.5 w-28 animate-pulse rounded bg-slate-200/80 dark:bg-slate-700/60"
+                          ></div>
+                          <div
+                            class="h-3 w-20 animate-pulse rounded bg-slate-100 dark:bg-slate-800"
+                          ></div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="px-4 py-4">
+                      <div
+                        class="h-4 w-24 animate-pulse rounded bg-slate-100 dark:bg-slate-800"
+                      ></div>
+                    </td>
+                    <td class="px-4 py-4">
+                      <div
+                        class="h-4 w-24 animate-pulse rounded bg-slate-100 dark:bg-slate-800"
+                      ></div>
+                    </td>
+                    <td class="px-4 py-4">
+                      <div class="flex items-center gap-1.5">
+                        @for (sq of [1, 2, 3]; track sq) {
+                          <div
+                            class="h-7 w-7 animate-pulse rounded-lg bg-slate-100 dark:bg-slate-800"
+                          ></div>
+                        }
+                      </div>
+                    </td>
+                    <td class="px-4 py-4">
+                      <div
+                        class="h-4 w-16 animate-pulse rounded bg-slate-100 dark:bg-slate-800"
+                      ></div>
+                    </td>
+                    <td class="px-4 py-4">
+                      <div
+                        class="h-6 w-16 animate-pulse rounded-md bg-slate-100 dark:bg-slate-800"
+                      ></div>
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                      <div
+                        class="ml-auto h-8 w-20 animate-pulse rounded-lg bg-slate-100 dark:bg-slate-800"
+                      ></div>
+                    </td>
+                  </tr>
+                }
+              } @else if (tenants().length === 0) {
+                <tr>
+                  <td colspan="7" class="px-6 py-16 text-center">
+                    <div
+                      class="flex flex-col items-center justify-center gap-2"
+                    >
+                      <mat-icon
+                        svgIcon="heroicons_outline:building-office-2"
+                        class="text-hint icon-size-8"
+                      />
+                      <p class="text-default text-sm font-semibold">
+                        No tenants found
+                      </p>
+                      <p class="text-secondary max-w-xs text-xs">
+                        @if (search() || quickFilter() !== 'all') {
+                          Try adjusting your search query or active filter.
+                        } @else {
+                          Register an internal application to issue S2S
+                          credentials and bind payment gateways.
+                        }
+                      </p>
+                      @if (search() || quickFilter() !== 'all') {
+                        <button
+                          type="button"
+                          class="mt-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                          (click)="resetFilters()"
+                        >
+                          Reset filters
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              } @else {
+                @for (tenant of tenants(); track tenant.id) {
+                  <tr
+                    class="transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/35"
+                  >
+                    <!-- Tenant Avatar + Name + App ID -->
+                    <td class="px-6 py-4">
+                      <div class="flex items-center gap-3.5">
+                        <div
+                          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold"
+                          [class]="getAvatarClass(tenant)"
+                          aria-hidden="true"
+                        >
+                          {{ getInitial(tenant.name) }}
+                        </div>
+                        <div class="min-w-0">
+                          <div
+                            class="text-default truncate text-sm font-semibold"
+                          >
+                            {{ tenant.name }}
+                          </div>
+                          <div
+                            class="truncate font-mono text-xs text-slate-500 dark:text-slate-400"
+                          >
+                            {{ tenant.appId }}
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+
+                    <!-- Vendor Account -->
+                    <td class="px-4 py-4">
+                      @if (tenant.vendorAccount; as va) {
+                        <div class="flex flex-col">
+                          <span class="text-default text-sm font-semibold">
+                            {{ va.name }}
+                          </span>
+                          <span
+                            class="font-mono text-xs text-slate-500 dark:text-slate-400"
+                          >
+                            {{ va.code }}
+                          </span>
+                        </div>
+                      } @else {
+                        <span
+                          class="text-sm font-medium text-slate-400 dark:text-slate-500"
+                        >
+                          Unassigned
+                        </span>
+                      }
+                    </td>
+
+                    <!-- Environment Badge -->
+                    <td class="px-4 py-4">
+                      @if (tenant.environment === 'production') {
+                        <span
+                          class="dark:bg-primary-950/40 inline-flex items-center rounded-md border border-primary-200/90 bg-primary-50/80 px-2.5 py-0.5 text-xs font-medium text-primary-800 dark:border-primary-800/60 dark:text-primary-300"
+                        >
+                          Production
+                        </span>
+                      } @else {
+                        <span
+                          class="inline-flex items-center rounded-md border border-amber-200/90 bg-amber-50/80 px-2.5 py-0.5 text-xs font-medium text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300"
+                        >
+                          Sandbox
+                        </span>
+                      }
+                    </td>
+
+                    <!-- Readiness Icon Squares + X/3 Counter -->
+                    <td class="px-4 py-4">
+                      <div class="flex items-center gap-1.5">
+                        @for (
+                          step of getReadinessSteps(tenant);
+                          track step.key
+                        ) {
+                          <span
+                            class="inline-flex h-7 w-7 items-center justify-center rounded-lg transition-colors"
+                            [matTooltip]="step.label"
+                            [class]="{
+                              'bg-[#1D4ED8]': step.configured,
+                              'text-white': step.configured,
+                              'bg-slate-100': !step.configured,
+                              'text-slate-400': !step.configured,
+                              'dark:bg-slate-800': !step.configured,
+                              'dark:text-slate-500': !step.configured,
+                            }"
+                          >
+                            <mat-icon
+                              [svgIcon]="step.icon"
+                              class="icon-size-4"
+                            />
+                          </span>
+                        }
+                        <span
+                          class="ml-1 text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400"
+                        >
+                          {{ getReadinessCount(tenant) }}/3
+                        </span>
+                      </div>
+                    </td>
+
+                    <!-- Updated Date -->
+                    <td
+                      class="text-secondary whitespace-nowrap px-4 py-4 text-sm tabular-nums"
+                    >
+                      {{
+                        tenant.updatedAt
+                          ? (tenant.updatedAt | date: 'dd MMM yyyy')
+                          : '—'
+                      }}
+                    </td>
+
+                    <!-- Soft Outlined Status Pill -->
+                    <td class="px-4 py-4">
+                      @if (tenant.isActive) {
+                        <span
+                          class="inline-flex items-center rounded-md border border-emerald-200/90 bg-emerald-50/80 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300"
+                        >
+                          Active
+                        </span>
+                      } @else {
+                        <span
+                          class="inline-flex items-center rounded-md border border-slate-200 bg-slate-100/80 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
+                        >
+                          Inactive
+                        </span>
+                      }
+                    </td>
+
+                    <!-- Crisp Outlined Action + Overflow Menu -->
+                    <td class="whitespace-nowrap px-6 py-4 text-right">
+                      <div class="inline-flex items-center justify-end gap-1.5">
+                        <button
+                          type="button"
+                          class="shadow-2xs text-default bg-card rounded-lg border border-slate-200/90 px-3.5 py-1.5 text-xs font-semibold transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-800/30 dark:border-slate-700 dark:hover:bg-slate-800"
+                          (click)="openDetailDialog(tenant)"
+                        >
+                          Open
+                        </button>
+
+                        @if (canManage()) {
+                          <button
+                            type="button"
+                            [matMenuTriggerFor]="tenantActionsMenu"
+                            [attr.aria-label]="
+                              'More actions for ' + tenant.name
+                            "
+                            class="shadow-2xs text-secondary bg-card inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200/90 transition-colors hover:text-default hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-800/30 dark:border-slate-700 dark:hover:bg-slate-800"
+                          >
+                            <mat-icon
+                              svgIcon="heroicons_mini:ellipsis-horizontal"
+                              class="icon-size-4"
+                            />
+                          </button>
+
+                          <mat-menu
+                            #tenantActionsMenu="matMenu"
+                            xPosition="before"
+                          >
+                            <button
+                              mat-menu-item
+                              type="button"
+                              (click)="openEditDialog(tenant)"
+                            >
+                              <mat-icon
+                                svgIcon="heroicons_outline:pencil-square"
+                              />
+                              <span>Edit tenant</span>
+                            </button>
+                            <button
+                              mat-menu-item
+                              type="button"
+                              (click)="openRotateKeysDialog(tenant)"
+                            >
+                              <mat-icon svgIcon="heroicons_outline:key" />
+                              <span>Rotate API keys</span>
+                            </button>
+                            @if (tenant.isActive) {
+                              <button
+                                mat-menu-item
+                                type="button"
+                                class="text-red-600 dark:text-red-400"
+                                (click)="toggleStatus(tenant)"
+                              >
+                                <mat-icon
+                                  svgIcon="heroicons_outline:no-symbol"
+                                  class="text-red-600 dark:text-red-400"
+                                />
+                                <span>Deactivate</span>
+                              </button>
+                            } @else {
+                              <button
+                                mat-menu-item
+                                type="button"
+                                (click)="toggleStatus(tenant)"
+                              >
+                                <mat-icon
+                                  svgIcon="heroicons_outline:check-circle"
+                                />
+                                <span>Activate</span>
+                              </button>
+                            }
+                          </mat-menu>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Clean Custom Pagination Footer -->
+        <div
+          class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/70 px-6 py-3.5 dark:border-slate-700/80"
+        >
+          <span class="text-secondary text-xs tabular-nums">
+            @if (total() > 0) {
+              Showing {{ rangeStart() }}&ndash;{{ rangeEnd() }} of
+              {{ total() }}
+            } @else {
+              Showing 0 of 0
+            }
+          </span>
+
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              [disabled]="!canGoPrevious() || loading()"
+              class="shadow-2xs text-default bg-card rounded-lg border border-slate-200/90 px-3.5 py-1.5 text-xs font-medium transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:hover:bg-slate-800"
+              (click)="goPrevious()"
+            >
+              Previous
+            </button>
+            <button
+              type="button"
+              [disabled]="!canGoNext() || loading()"
+              class="shadow-2xs text-default bg-card rounded-lg border border-slate-200/90 px-3.5 py-1.5 text-xs font-medium transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:hover:bg-slate-800"
+              (click)="goNext()"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </app-page-content>
+</app-page-container>

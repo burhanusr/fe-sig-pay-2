@@ -11,14 +11,11 @@ const MOCK_TENANT: Tenant = {
   id: 'ten-1',
   name: 'SIG Storefront',
   appId: 'app-sig-store',
-  sandboxApiKey: 'pk_test_123',
-  prodApiKey: 'pk_live_456',
-  sandboxVendorAccountId: null,
-  prodVendorAccountId: null,
-  sandboxWebhookUrl: null,
-  prodWebhookUrl: null,
-  sandboxDefaultRedirectUrl: null,
-  prodDefaultRedirectUrl: null,
+  environment: 'production',
+  apiKey: 'pk_live_456',
+  vendorAccountId: 'va-pr-1',
+  webhookUrl: null,
+  defaultRedirectUrl: null,
   isActive: true,
   createdAt: '2026-01-01T00:00:00Z',
   updatedAt: '2026-01-01T00:00:00Z',
@@ -63,27 +60,15 @@ describe('TenantRotateKeysDialogComponent', () => {
     );
   });
 
-  it('defaults to sandbox environment', () => {
-    expect((component as any).selectedEnvironment()).toBe('sandbox');
-    expect((component as any).isSandbox()).toBe(true);
-    expect((component as any).isProduction()).toBe(false);
-  });
-
-  it('switches to production and calls rotateTenantKeys with production', () => {
-    (component as any).selectEnvironment('production');
-
-    expect((component as any).selectedEnvironment()).toBe('production');
-    expect((component as any).isProduction()).toBe(true);
+  it('reads environment directly from tenant and calls rotateTenantKeys with tenant id', () => {
+    expect((component as any).isProduction).toBe(true);
 
     const rotateAction = (component as any)
       .actions()
       .find((a: any) => a.id === 'rotate');
     rotateAction.callback();
 
-    expect(tenantsServiceMock.rotateTenantKeys).toHaveBeenCalledWith(
-      'ten-1',
-      'production'
-    );
+    expect(tenantsServiceMock.rotateTenantKeys).toHaveBeenCalledWith('ten-1');
     expect(toastrMock.success).toHaveBeenCalled();
     expect(dialogRefMock.close).toHaveBeenCalledWith(MOCK_ROTATED);
   });

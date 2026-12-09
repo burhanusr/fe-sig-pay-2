@@ -1,53 +1,585 @@
 <div class="flex min-w-0 flex-auto flex-col p-6">
-  <app-page-header
-    title="Vendors &amp; Catalog"
-    subtitle="Govern payment gateways, sandbox and production credentials, canonical payment catalog, and channel limits."
-  />
+  <app-page-header title="Vendor">
+    <app-button
+      variant="outline"
+      color="neutral"
+      size="sm"
+      icon="heroicons_outline:arrow-path"
+      (clicked)="onRefresh()"
+    >
+      Refresh
+    </app-button>
+  </app-page-header>
 
-  <div class="border-default mt-6 border-b">
-    <nav class="-mb-px flex flex-wrap gap-2" aria-label="Vendor workspace tabs">
-      @for (tab of tabs; track tab.key) {
-        <button
-          type="button"
-          class="inline-flex items-center gap-2 border-b-2 px-3.5 py-2.5 text-sm font-medium transition-colors"
-          [class]="{
-            'border-primary-800': activeTab() === tab.key,
-            'text-primary-800': activeTab() === tab.key,
-            'dark:border-primary-400': activeTab() === tab.key,
-            'dark:text-primary-300': activeTab() === tab.key,
-            'border-transparent': activeTab() !== tab.key,
-            'text-secondary': activeTab() !== tab.key,
-            'hover:border-gray-300': activeTab() !== tab.key,
-            'hover:text-default': activeTab() !== tab.key,
-          }"
-          (click)="selectTab(tab.key)"
+  <section
+    aria-label="Vendor and channel workspace"
+    class="bg-card border-slate-200/80 dark:border-slate-700/80 grid min-h-[600px] flex-1 grid-cols-1 overflow-hidden rounded-xl border lg:grid-cols-12"
+  >
+    <!-- LEFT PANE: Vendors & Merchant Accounts -->
+    <aside
+      aria-label="Vendors and merchant accounts"
+      class="border-slate-200/80 dark:border-slate-700/80 flex flex-col border-b bg-slate-50/70 dark:bg-slate-900/35 lg:col-span-5 lg:border-b-0 lg:border-r xl:col-span-4"
+    >
+      <!-- Master Search Header -->
+      <div
+        class="border-slate-200/80 dark:border-slate-700/80 flex items-center gap-2 border-b px-4 py-3"
+      >
+        <div class="relative flex-1">
+          <mat-icon
+            svgIcon="heroicons_outline:magnifying-glass"
+            class="icon-size-4 text-hint pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
+          />
+          <input
+            type="text"
+            [value]="masterSearch()"
+            placeholder="Filter vendors or accounts..."
+            aria-label="Filter vendors or accounts"
+            class="bg-card border-slate-200/90 text-default placeholder:text-hint focus:border-primary-800 focus:ring-primary-800/15 dark:border-slate-700 w-full rounded-lg border py-1.5 pl-9 pr-8 text-sm transition-colors focus:outline-none focus:ring-2"
+            (input)="onMasterSearchInput($event)"
+          />
+          @if (masterSearch()) {
+            <button
+              type="button"
+              aria-label="Clear vendor search"
+              class="text-hint hover:text-default absolute right-2 top-1/2 flex -translate-y-1/2 items-center rounded p-0.5 transition-colors"
+              (click)="clearMasterSearch()"
+            >
+              <mat-icon svgIcon="heroicons_mini:x-mark" class="icon-size-4" />
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Master List Body -->
+      <div class="flex-1 overflow-y-auto p-3">
+        @if (loadingMaster() && vendors().length === 0) {
+          <div class="flex flex-col gap-3 p-1" aria-busy="true">
+            @for (skeleton of [1, 2]; track skeleton) {
+              <div class="flex flex-col gap-2">
+                <div
+                  class="h-5 w-32 animate-pulse rounded bg-slate-200/80 dark:bg-slate-700/60"
+                ></div>
+                <div
+                  class="h-20 w-full animate-pulse rounded-lg bg-slate-200/60 dark:bg-slate-800/70"
+                ></div>
+              </div>
+            }
+          </div>
+        } @else if (masterError()) {
+          <div
+            class="flex flex-col items-center justify-center gap-3 rounded-lg border border-red-200 bg-red-50/70 px-4 py-8 text-center dark:border-red-900/50 dark:bg-red-950/30"
+          >
+            <mat-icon
+              svgIcon="heroicons_outline:exclamation-triangle"
+              class="icon-size-6 text-red-600 dark:text-red-400"
+            />
+            <p class="text-xs font-medium text-red-700 dark:text-red-300">
+              {{ masterError() }}
+            </p>
+            <app-button
+              variant="outline"
+              color="neutral"
+              size="sm"
+              (clicked)="onRefresh()"
+            >
+              Try Again
+            </app-button>
+          </div>
+        } @else if (filteredVendors().length === 0) {
+          <div
+            class="flex flex-col items-center justify-center gap-1.5 px-4 py-14 text-center"
+          >
+            <mat-icon
+              svgIcon="heroicons_outline:server-stack"
+              class="icon-size-7 text-hint"
+            />
+            <p class="text-default text-sm font-medium">No vendors found</p>
+            <p class="text-secondary text-xs">
+              @if (masterSearch()) {
+                No vendor or account matches "{{ masterSearch() }}".
+              } @else {
+                No payment vendors are currently registered.
+              }
+            </p>
+          </div>
+        } @else {
+          <div class="flex flex-col gap-3">
+            @for (entry of filteredVendors(); track entry.vendor.id) {
+              <div class="flex flex-col">
+                <!-- Collapsible Vendor Group Header -->
+                <button
+                  type="button"
+                  class="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-2 text-left transition-colors hover:bg-slate-200/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-800/40 dark:hover:bg-slate-800/60"
+                  [attr.aria-expanded]="isVendorExpanded(entry.vendor.id)"
+                  (click)="toggleVendorGroup(entry.vendor.id)"
+                >
+                  <div class="flex min-w-0 items-center gap-2">
+                    <mat-icon
+                      svgIcon="heroicons_mini:chevron-right"
+                      class="icon-size-4 shrink-0 text-slate-500 transition-transform duration-150 dark:text-slate-400"
+                      [class.rotate-90]="isVendorExpanded(entry.vendor.id)"
+                    />
+                    <span class="text-default truncate text-sm font-semibold">
+                      {{ entry.vendor.name }}
+                    </span>
+                    <span
+                      class="rounded bg-slate-200/70 px-1.5 py-0.5 font-mono text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                    >
+                      {{ entry.vendor.code }}
+                    </span>
+                    @if (!entry.vendor.isActive) {
+                      <app-badge variant="secondary" size="sm">
+                        Inactive
+                      </app-badge>
+                    }
+                  </div>
+
+                  <span
+                    class="shrink-0 text-xs font-medium text-slate-500 tabular-nums dark:text-slate-400"
+                  >
+                    {{ entry.vendor.vendorAccountsCount ?? entry.accounts.length }}
+                    {{
+                      (entry.vendor.vendorAccountsCount ??
+                        entry.accounts.length) === 1
+                        ? 'account'
+                        : 'accounts'
+                    }}
+                  </span>
+                </button>
+
+                <!-- VendorAccount Rows -->
+                @if (isVendorExpanded(entry.vendor.id)) {
+                  <div class="mt-1 flex flex-col gap-1.5 pl-4">
+                    @if (entry.accounts.length === 0) {
+                      <div
+                        class="text-secondary rounded-lg border border-dashed border-slate-200 px-3 py-3 text-xs dark:border-slate-700"
+                      >
+                        No accounts registered for {{ entry.vendor.name }}.
+                      </div>
+                    } @else {
+                      @for (account of entry.accounts; track account.id) {
+                        @let isSelected = selectedAccountId() === account.id;
+                        <button
+                          type="button"
+                          class="group flex w-full flex-col gap-2 rounded-lg border px-3.5 py-3 text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-800"
+                          [attr.aria-selected]="isSelected"
+                          [class]="{
+                            'bg-card': isSelected,
+                            'border-primary-800': isSelected,
+                            'shadow-xs': isSelected,
+                            'dark:border-primary-400': isSelected,
+                            'bg-transparent': !isSelected,
+                            'border-transparent': !isSelected,
+                            'hover:border-slate-200': !isSelected,
+                            'hover:bg-white/80': !isSelected,
+                            'dark:hover:border-slate-700': !isSelected,
+                            'dark:hover:bg-slate-800/50': !isSelected,
+                          }"
+                          (click)="selectAccount(entry.vendor, account)"
+                        >
+                          <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                              <div
+                                class="text-default truncate text-sm font-semibold"
+                              >
+                                {{ account.name }}
+                              </div>
+                              <div
+                                class="font-mono text-xs text-slate-500 dark:text-slate-400"
+                              >
+                                {{ account.code }}
+                              </div>
+                            </div>
+
+                            <span
+                              class="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-slate-600 tabular-nums dark:text-slate-300"
+                            >
+                              <span>
+                                {{ entry.vendor.vendorChannelsCount ?? 0 }}
+                                channels
+                              </span>
+                              <mat-icon
+                                svgIcon="heroicons_mini:chevron-right"
+                                class="icon-size-3.5 text-slate-400 transition-transform duration-150 group-hover:translate-x-0.5"
+                                [class.text-primary-800]="isSelected"
+                                [class.dark:text-primary-300]="isSelected"
+                              />
+                            </span>
+                          </div>
+
+                          <div
+                            class="flex flex-wrap items-center justify-between gap-2"
+                          >
+                            <div class="flex flex-wrap items-center gap-1.5">
+                              @for (env of account.environments; track env) {
+                                <app-badge
+                                  [variant]="
+                                    env === 'production' ? 'success' : 'warning'
+                                  "
+                                  size="sm"
+                                >
+                                  {{
+                                    env === 'production'
+                                      ? 'PRODUCTION'
+                                      : 'SANDBOX'
+                                  }}
+                                </app-badge>
+                              }
+                              @if (account.environments.length === 0) {
+                                <span class="text-hint text-xs">
+                                  No environments
+                                </span>
+                              }
+                            </div>
+
+                            <span
+                              class="text-secondary text-xs tabular-nums"
+                              title="Created On"
+                            >
+                              {{
+                                account.createdAt
+                                  ? (account.createdAt | date: 'dd MMM yyyy')
+                                  : '—'
+                              }}
+                            </span>
+                          </div>
+                        </button>
+                      }
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </aside>
+
+    <!-- RIGHT PANE: Persistent Vendor Channels Inspector -->
+    <main
+      aria-label="Vendor channels inspector"
+      class="bg-card flex min-w-0 flex-col lg:col-span-7 xl:col-span-8"
+    >
+      @if (!selectedAccount() || !selectedVendor()) {
+        <div
+          class="flex flex-1 flex-col items-center justify-center gap-2 px-6 py-20 text-center"
         >
-          <mat-icon class="icon-size-4" [svgIcon]="tab.svgIcon" />
-          <span>{{ tab.label }}</span>
-        </button>
-      }
-    </nav>
-  </div>
+          <mat-icon
+            svgIcon="heroicons_outline:arrows-right-left"
+            class="icon-size-9 text-hint"
+          />
+          <p class="text-default text-sm font-semibold">
+            Select a vendor account
+          </p>
+          <p class="text-secondary max-w-sm text-xs">
+            Choose an account from the list on the left to inspect its mapped
+            payment channels, amount limits, expiry defaults, and cancel
+            support.
+          </p>
+        </div>
+      } @else {
+        @let account = selectedAccount()!;
+        @let vendor = selectedVendor()!;
+        @let chState = activeChannelsState();
 
-  <div class="mt-6">
-    @switch (activeTab()) {
-      @case ('vendors') {
-        <admin-vendors-tab (drillDown)="onDrillDown($event)" />
+        <!-- Inspector Header -->
+        <div
+          class="border-slate-200/80 dark:border-slate-700/80 flex flex-col gap-3 border-b px-6 py-4"
+        >
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3
+                  class="text-default truncate text-base font-semibold tracking-tight"
+                >
+                  {{ account.name }}
+                </h3>
+                <span
+                  class="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                >
+                  {{ account.code }}
+                </span>
+                @for (env of account.environments; track env) {
+                  <app-badge
+                    [variant]="env === 'production' ? 'success' : 'warning'"
+                    size="sm"
+                  >
+                    {{ env === 'production' ? 'PRODUCTION' : 'SANDBOX' }}
+                  </app-badge>
+                }
+              </div>
+
+              <div
+                class="text-secondary mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums"
+              >
+                <span>
+                  Vendor:
+                  <strong class="text-default font-medium">
+                    {{ vendor.name }}
+                  </strong>
+                </span>
+                <span class="text-hint" aria-hidden="true">&middot;</span>
+                <span>
+                  Created
+                  <strong class="text-default font-medium">
+                    {{
+                      account.createdAt
+                        ? (account.createdAt | date: 'dd MMM yyyy')
+                        : '—'
+                    }}
+                  </strong>
+                </span>
+                <span class="text-hint" aria-hidden="true">&middot;</span>
+                <span>
+                  <strong class="text-default font-medium">
+                    {{ activeChannelsCount() }}
+                  </strong>
+                  of
+                  <strong class="text-default font-medium">
+                    {{ chState.items.length }}
+                  </strong>
+                  channels active
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inline Channel Search & Status Segmented Filter -->
+          <div
+            class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div class="relative flex-1 sm:max-w-sm">
+              <mat-icon
+                svgIcon="heroicons_outline:magnifying-glass"
+                class="icon-size-4 text-hint pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
+              />
+              <input
+                type="text"
+                [value]="channelSearch()"
+                placeholder="Filter by channel, method, or vendor code..."
+                aria-label="Filter vendor channels"
+                class="bg-card border-slate-200/90 text-default placeholder:text-hint focus:border-primary-800 focus:ring-primary-800/15 dark:border-slate-700 w-full rounded-lg border py-1.5 pl-9 pr-8 text-sm transition-colors focus:outline-none focus:ring-2"
+                (input)="onChannelSearchInput($event)"
+              />
+              @if (channelSearch()) {
+                <button
+                  type="button"
+                  aria-label="Clear channel search"
+                  class="text-hint hover:text-default absolute right-2 top-1/2 flex -translate-y-1/2 items-center rounded p-0.5 transition-colors"
+                  (click)="clearChannelSearch()"
+                >
+                  <mat-icon
+                    svgIcon="heroicons_mini:x-mark"
+                    class="icon-size-4"
+                  />
+                </button>
+              }
+            </div>
+
+            <div
+              class="inline-flex w-fit rounded-lg border border-slate-200 bg-slate-50 p-0.5 dark:border-slate-700 dark:bg-slate-800/80"
+              role="group"
+              aria-label="Filter channels by status"
+            >
+              @for (
+                opt of [
+                  { key: 'all', label: 'All' },
+                  { key: 'active', label: 'Active' },
+                  { key: 'inactive', label: 'Inactive' },
+                ];
+                track opt.key
+              ) {
+                <button
+                  type="button"
+                  class="rounded-md px-3 py-1 text-xs font-medium transition-colors"
+                  [class]="{
+                    'bg-primary-800': channelStatusFilter() === opt.key,
+                    'text-white': channelStatusFilter() === opt.key,
+                    'text-secondary': channelStatusFilter() !== opt.key,
+                    'hover:text-default': channelStatusFilter() !== opt.key,
+                  }"
+                  (click)="
+                    setChannelStatusFilter(
+                      opt.key === 'active'
+                        ? 'active'
+                        : opt.key === 'inactive'
+                          ? 'inactive'
+                          : 'all'
+                    )
+                  "
+                >
+                  {{ opt.label }}
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Inspector Channel Matrix Body -->
+        <div class="flex-1 overflow-y-auto">
+          @if (chState.loading) {
+            <div class="flex flex-col gap-3 p-6" aria-busy="true">
+              @for (row of [1, 2, 3, 4, 5, 6]; track row) {
+                <div
+                  class="h-11 w-full animate-pulse rounded-lg bg-slate-100 dark:bg-slate-800/60"
+                ></div>
+              }
+            </div>
+          } @else if (chState.error) {
+            <div
+              class="m-6 flex flex-col items-center justify-center gap-3 rounded-xl border border-red-200 bg-red-50/70 px-6 py-12 text-center dark:border-red-900/50 dark:bg-red-950/30"
+            >
+              <mat-icon
+                svgIcon="heroicons_outline:exclamation-triangle"
+                class="icon-size-7 text-red-600 dark:text-red-400"
+              />
+              <p class="text-sm font-medium text-red-700 dark:text-red-300">
+                {{ chState.error }}
+              </p>
+              <app-button
+                variant="outline"
+                color="neutral"
+                size="sm"
+                (clicked)="retryChannels()"
+              >
+                Try Again
+              </app-button>
+            </div>
+          } @else if (groupedChannels().length === 0) {
+            <div
+              class="flex flex-col items-center justify-center gap-2 px-6 py-20 text-center"
+            >
+              <mat-icon
+                svgIcon="heroicons_outline:arrows-right-left"
+                class="icon-size-8 text-hint"
+              />
+              <p class="text-default text-sm font-medium">
+                No matching channels
+              </p>
+              <p class="text-secondary max-w-xs text-xs">
+                @if (channelSearch() || channelStatusFilter() !== 'all') {
+                  Adjust the search term or status filter to inspect other
+                  channels mapped to {{ vendor.name }}.
+                } @else {
+                  No payment channels are mapped to {{ vendor.name }} yet.
+                }
+              </p>
+            </div>
+          } @else {
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse text-left">
+                <thead>
+                  <tr
+                    class="border-slate-200/80 dark:border-slate-700/80 border-b bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:bg-slate-800/50 dark:text-slate-400"
+                  >
+                    <th scope="col" class="px-6 py-3">Channel</th>
+                    <th scope="col" class="px-4 py-3">Vendor Code</th>
+                    <th scope="col" class="px-4 py-3">Amount Limits</th>
+                    <th scope="col" class="w-20 px-4 py-3">Expiry</th>
+                    <th scope="col" class="w-24 px-4 py-3">Cancel</th>
+                    <th scope="col" class="w-24 px-6 py-3 text-right">
+                      Status
+                    </th>
+                  </tr>
+                </thead>
+
+                <tbody
+                  class="divide-slate-200/70 dark:divide-slate-700/70 divide-y text-sm"
+                >
+                  @for (group of groupedChannels(); track group.methodCode) {
+                    <!-- PaymentMethod Group Header Row -->
+                    <tr class="bg-slate-50/90 dark:bg-slate-900/50">
+                      <td colspan="6" class="px-6 py-2">
+                        <div class="flex items-center justify-between gap-2">
+                          <span
+                            class="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300"
+                          >
+                            {{ group.methodName }}
+                          </span>
+                          <span
+                            class="text-xs font-medium text-slate-500 tabular-nums dark:text-slate-400"
+                          >
+                            {{ group.channels.length }}
+                          </span>
+                        </div>
+                      </td>
+                    </tr>
+
+                    @for (channel of group.channels; track channel.id) {
+                      <tr
+                        class="transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/35"
+                      >
+                        <td class="px-6 py-3">
+                          <div class="flex flex-col">
+                            <span class="text-default font-medium">
+                              {{
+                                channel.paymentChannel?.name ||
+                                  channel.vendorChannelCode
+                              }}
+                            </span>
+                            @if (channel.paymentChannel?.code) {
+                              <span
+                                class="font-mono text-xs text-slate-500 dark:text-slate-400"
+                              >
+                                {{ channel.paymentChannel?.code }}
+                              </span>
+                            }
+                          </div>
+                        </td>
+
+                        <td class="px-4 py-3">
+                          <span
+                            class="font-mono text-xs font-medium text-slate-700 dark:text-slate-300"
+                          >
+                            {{ channel.vendorChannelCode }}
+                          </span>
+                        </td>
+
+                        <td
+                          class="text-default px-4 py-3 text-xs font-medium tabular-nums"
+                        >
+                          {{ formatRange(channel) }}
+                        </td>
+
+                        <td
+                          class="text-secondary px-4 py-3 text-xs tabular-nums"
+                        >
+                          {{ formatExpiry(channel.defaultExpiryMinutes) }}
+                        </td>
+
+                        <td class="px-4 py-3 text-xs">
+                          @if (channel.supportsCancel) {
+                            <span
+                              class="font-medium text-slate-700 dark:text-slate-300"
+                            >
+                              Yes
+                            </span>
+                          } @else {
+                            <span class="text-hint">No</span>
+                          }
+                        </td>
+
+                        <td class="px-6 py-3 text-right">
+                          <div class="flex justify-end">
+                            <app-badge
+                              [variant]="
+                                channel.isActive ? 'success' : 'secondary'
+                              "
+                              size="sm"
+                            >
+                              {{ channel.isActive ? 'Active' : 'Inactive' }}
+                            </app-badge>
+                          </div>
+                        </td>
+                      </tr>
+                    }
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
       }
-      @case ('accounts') {
-        <admin-vendor-accounts-tab [initialVendorId]="vendorIdFilter()" />
-      }
-      @case ('methods') {
-        <admin-payment-methods-tab (drillDown)="onMethodDrillDown($event)" />
-      }
-      @case ('channels') {
-        <admin-payment-channels-tab
-          [initialPaymentMethodId]="paymentMethodIdFilter()"
-        />
-      }
-      @case ('vendor-channels') {
-        <admin-vendor-channels-tab [initialVendorId]="vendorIdFilter()" />
-      }
-    }
-  </div>
+    </main>
+  </section>
 </div>

@@ -47,14 +47,27 @@ export class TenantSecretRevealDialogComponent {
     () => this.state()?.mode === 'create'
   );
 
-  protected readonly createData = computed(() => {
+  protected readonly credentials = computed(() => {
     const current = this.state();
-    return current?.mode === 'create' ? current.tenant : null;
-  });
+    if (!current) {
+      return null;
+    }
 
-  protected readonly rotateData = computed(() => {
-    const current = this.state();
-    return current?.mode === 'rotate' ? current.rotated : null;
+    if (current.mode === 'create') {
+      return {
+        environment: current.tenant.environment,
+        apiKey: current.tenant.apiKey,
+        secretKey: current.tenant.secretKey,
+        rotatedAt: null as string | null,
+      };
+    }
+
+    return {
+      environment: current.rotated.environment,
+      apiKey: current.rotated.apiKey,
+      secretKey: current.rotated.secretKey,
+      rotatedAt: current.rotated.rotatedAt,
+    };
   });
 
   protected readonly tenantName = computed(() => {

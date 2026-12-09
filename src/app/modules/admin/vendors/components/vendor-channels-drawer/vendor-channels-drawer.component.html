@@ -1,0 +1,244 @@
+<fuse-drawer
+  #channelsDrawer
+  class="z-999 w-screen min-w-screen sm:w-140 sm:min-w-140"
+  fixed
+  [mode]="'over'"
+  [name]="'vendorChannelsDrawer'"
+  [position]="'right'"
+  (openedChanged)="onOpenedChanged($event)"
+>
+  <div class="bg-card flex h-full w-full flex-col overflow-hidden">
+    <!-- Drawer Header -->
+    <div
+      class="border-slate-200/80 dark:border-slate-700/80 flex items-start justify-between gap-4 border-b px-6 py-5"
+    >
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <h3
+            class="text-default truncate text-lg font-semibold tracking-tight"
+          >
+            {{ account()?.name || 'Vendor Channels' }}
+          </h3>
+          @if (account()?.code) {
+            <span
+              class="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+            >
+              {{ account()?.code }}
+            </span>
+          }
+        </div>
+
+        <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
+          @if (vendor()?.name) {
+            <span class="text-secondary font-medium">
+              {{ vendor()?.name }}
+            </span>
+            <span class="text-hint" aria-hidden="true">&middot;</span>
+          }
+
+          @for (env of account()?.environments ?? []; track env) {
+            <app-badge
+              [variant]="env === 'production' ? 'success' : 'warning'"
+              size="sm"
+            >
+              {{ env === 'production' ? 'PRODUCTION' : 'SANDBOX' }}
+            </app-badge>
+          }
+        </div>
+      </div>
+
+      <button
+        type="button"
+        mat-icon-button
+        aria-label="Close channels drawer"
+        (click)="closeDrawer()"
+      >
+        <mat-icon svgIcon="heroicons_outline:x-mark" />
+      </button>
+    </div>
+
+    <!-- Search & Status Filter -->
+    <div
+      class="border-slate-200/80 dark:border-slate-700/80 flex flex-col gap-3 border-b bg-slate-50/60 px-6 py-3.5 dark:bg-slate-900/30"
+    >
+      <div class="flex items-center justify-between gap-2 text-xs">
+        <span class="text-secondary font-medium tabular-nums">
+          {{ filteredChannels().length }} of {{ channels().length }} channels
+          ({{ activeCount() }} active)
+        </span>
+
+        <div
+          class="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-800"
+          role="group"
+          aria-label="Filter channels by status"
+        >
+          @for (
+            option of [
+              { key: 'all', label: 'All' },
+              { key: 'active', label: 'Active' },
+              { key: 'inactive', label: 'Inactive' },
+            ];
+            track option.key
+          ) {
+            <button
+              type="button"
+              class="rounded-md px-2.5 py-1 text-xs font-medium transition-colors"
+              [class]="{
+                'bg-primary-800': statusFilter() === option.key,
+                'text-white': statusFilter() === option.key,
+                'text-secondary': statusFilter() !== option.key,
+                'hover:text-default': statusFilter() !== option.key,
+              }"
+              (click)="
+                setStatusFilter(
+                  option.key === 'active'
+                    ? 'active'
+                    : option.key === 'inactive'
+                      ? 'inactive'
+                      : 'all'
+                )
+              "
+            >
+              {{ option.label }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <mat-form-field
+        class="fuse-mat-small w-full"
+        floatLabel="always"
+        subscriptSizing="dynamic"
+      >
+        <mat-icon
+          matPrefix
+          svgIcon="heroicons_outline:magnifying-glass"
+          class="icon-size-4 text-hint mr-1"
+        />
+        <input
+          matInput
+          [value]="search()"
+          placeholder="Filter by channel name, method, or vendor code..."
+          (input)="onSearchInput($event)"
+        />
+      </mat-form-field>
+    </div>
+
+    <!-- Drawer Content -->
+    <div class="flex-1 overflow-y-auto px-6 py-4">
+      @if (loading()) {
+        <div class="flex flex-col items-center justify-center gap-3 py-16">
+          <mat-progress-spinner mode="indeterminate" [diameter]="32" />
+          <p class="text-secondary text-sm">Loading vendor channels...</p>
+        </div>
+      } @else if (error()) {
+        <div
+          class="flex flex-col items-center justify-center gap-3 rounded-xl border border-red-200 bg-red-50/70 px-6 py-10 text-center dark:border-red-900/50 dark:bg-red-950/30"
+        >
+          <mat-icon
+            svgIcon="heroicons_outline:exclamation-triangle"
+            class="icon-size-6 text-red-600 dark:text-red-400"
+          />
+          <p class="text-sm font-medium text-red-700 dark:text-red-300">
+            {{ error() }}
+          </p>
+          <button
+            type="button"
+            class="rounded-lg border border-red-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-red-700 transition-colors hover:bg-red-50 dark:border-red-800 dark:bg-slate-900 dark:text-red-300"
+            (click)="retryLoad()"
+          >
+            Try Again
+          </button>
+        </div>
+      } @else if (filteredChannels().length === 0) {
+        <div
+          class="flex flex-col items-center justify-center gap-2 py-16 text-center"
+        >
+          <mat-icon
+            svgIcon="heroicons_outline:arrows-right-left"
+            class="icon-size-8 text-hint"
+          />
+          <p class="text-default text-sm font-medium">No channels found</p>
+          <p class="text-secondary max-w-xs text-xs">
+            @if (search() || statusFilter() !== 'all') {
+              Try adjusting your search query or status filter.
+            } @else {
+              This vendor has no mapped payment channels yet.
+            }
+          </p>
+        </div>
+      } @else {
+        <div
+          class="divide-slate-200/80 dark:divide-slate-700/80 divide-y rounded-xl border border-slate-200/80 dark:border-slate-700/80"
+        >
+          @for (channel of filteredChannels(); track channel.id) {
+            <div
+              class="flex flex-col gap-2.5 px-4 py-3.5 transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
+            >
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-default text-sm font-semibold">
+                      {{
+                        channel.paymentChannel?.name ||
+                          channel.vendorChannelCode
+                      }}
+                    </span>
+                    @if (channel.paymentChannel?.paymentMethod?.name) {
+                      <span
+                        class="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                      >
+                        {{ channel.paymentChannel?.paymentMethod?.name }}
+                      </span>
+                    }
+                  </div>
+                  <div
+                    class="mt-1 flex flex-wrap items-center gap-1.5 font-mono text-xs text-slate-500 dark:text-slate-400"
+                  >
+                    <span>{{ channel.vendorChannelCode }}</span>
+                    @if (channel.paymentChannel?.code) {
+                      <span aria-hidden="true">&middot;</span>
+                      <span>{{ channel.paymentChannel?.code }}</span>
+                    }
+                  </div>
+                </div>
+
+                <app-badge
+                  [variant]="channel.isActive ? 'success' : 'secondary'"
+                  size="sm"
+                >
+                  {{ channel.isActive ? 'Active' : 'Inactive' }}
+                </app-badge>
+              </div>
+
+              <div
+                class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 dark:text-slate-400"
+              >
+                <span class="inline-flex items-center gap-1 tabular-nums">
+                  <span class="text-hint">Limits:</span>
+                  <span class="text-default font-medium">
+                    {{ formatRange(channel) }}
+                  </span>
+                </span>
+
+                <span class="inline-flex items-center gap-1 tabular-nums">
+                  <span class="text-hint">Expiry:</span>
+                  <span class="text-default font-medium">
+                    {{ formatExpiry(channel.defaultExpiryMinutes) }}
+                  </span>
+                </span>
+
+                <span class="inline-flex items-center gap-1">
+                  <span class="text-hint">Cancel:</span>
+                  <span class="text-default font-medium">
+                    {{ channel.supportsCancel ? 'Supported' : 'No' }}
+                  </span>
+                </span>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</fuse-drawer>

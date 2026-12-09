@@ -50,7 +50,7 @@ export class TenantDetailDialogComponent implements OnInit {
   protected readonly tenant = signal<Tenant | null>(this._data.tenant ?? null);
   protected readonly loading = signal<boolean>(true);
   protected readonly loadError = signal<string | null>(null);
-  protected readonly copiedKey = signal<'sandbox' | 'production' | null>(null);
+  protected readonly copiedKey = signal<boolean>(false);
 
   protected readonly actions = computed<DialogAction[]>(() => [
     {
@@ -79,21 +79,17 @@ export class TenantDetailDialogComponent implements OnInit {
       });
   }
 
-  protected copyApiKey(env: 'sandbox' | 'production', value: string): void {
+  protected copyApiKey(value: string): void {
     if (!value) {
       return;
     }
 
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(value).then(() => {
-        this.copiedKey.set(env);
-        this._toastr.success(
-          `${env === 'sandbox' ? 'Sandbox' : 'Production'} API key copied.`
-        );
+        this.copiedKey.set(true);
+        this._toastr.success('API key copied.');
         setTimeout(() => {
-          if (this.copiedKey() === env) {
-            this.copiedKey.set(null);
-          }
+          this.copiedKey.set(false);
         }, 2000);
       });
     }

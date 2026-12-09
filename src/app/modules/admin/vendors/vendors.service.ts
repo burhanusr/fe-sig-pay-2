@@ -57,7 +57,6 @@ export class VendorsService {
       perPage: query.perPage,
       search: query.search,
       vendorId: query.vendorId,
-      environment: query.environment,
       sortField: query.sortField,
       sortDirection: query.sortDirection,
     });

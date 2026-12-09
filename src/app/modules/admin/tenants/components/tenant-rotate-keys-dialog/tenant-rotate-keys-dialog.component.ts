@@ -8,16 +8,13 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { BadgeComponent } from 'app/shared/components/badge/badge.component';
 import { DialogComponent } from 'app/shared/components/dialog/dialog.component';
 import { DialogAction } from 'app/shared/components/dialog/dialog.types';
 import { ToastrService } from 'app/shared/components/toastr/toastr.service';
 import { finalize } from 'rxjs';
 import { TenantsService } from '../../tenants.service';
-import {
-  Tenant,
-  TenantEnvironment,
-  TenantKeyRotated,
-} from '../../tenants.types';
+import { Tenant, TenantKeyRotated } from '../../tenants.types';
 
 export interface TenantRotateKeysDialogData {
   tenant: Tenant;
@@ -27,7 +24,7 @@ export interface TenantRotateKeysDialogData {
   selector: 'admin-tenant-rotate-keys-dialog',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DialogComponent],
+  imports: [DialogComponent, BadgeComponent],
   templateUrl: './tenant-rotate-keys-dialog.component.html',
 })
 export class TenantRotateKeysDialogComponent {
@@ -40,16 +37,9 @@ export class TenantRotateKeysDialogComponent {
   private readonly _destroyRef = inject(DestroyRef);
 
   protected readonly tenant = this._data.tenant;
-  protected readonly selectedEnvironment = signal<TenantEnvironment>('sandbox');
+  protected readonly isProduction = this.tenant.environment === 'production';
   protected readonly submitting = signal<boolean>(false);
   protected readonly errorMessage = signal<string | null>(null);
-
-  protected readonly isSandbox = computed(
-    () => this.selectedEnvironment() === 'sandbox'
-  );
-  protected readonly isProduction = computed(
-    () => this.selectedEnvironment() === 'production'
-  );
 
   protected readonly actions = computed<DialogAction[]>(() => [
     {
@@ -69,15 +59,6 @@ export class TenantRotateKeysDialogComponent {
     },
   ]);
 
-  protected selectEnvironment(environment: TenantEnvironment): void {
-    if (this.submitting()) {
-      return;
-    }
-
-    this.selectedEnvironment.set(environment);
-    this.errorMessage.set(null);
-  }
-
   private _rotateKeys(): void {
     if (this.submitting()) {
       return;
@@ -87,7 +68,7 @@ export class TenantRotateKeysDialogComponent {
     this.errorMessage.set(null);
 
     this._tenantsService
-      .rotateTenantKeys(this.tenant.id, this.selectedEnvironment())
+      .rotateTenantKeys(this.tenant.id)
       .pipe(
         takeUntilDestroyed(this._destroyRef),
         finalize(() => this.submitting.set(false))

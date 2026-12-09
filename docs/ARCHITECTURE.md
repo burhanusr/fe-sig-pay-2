@@ -138,7 +138,7 @@ The application exposes three strictly separated route zones in `src/app/app.rou
 Follow canonical [GLOSSARY.md](./GLOSSARY.md) naming:
 - `/admin/dashboard` — Overview (any authenticated admin)
 - `/admin/vendors` — **Vendor**, **VendorAccount**, **PaymentMethod**, **PaymentChannel**, **VendorChannel** (`vendors.view` / `vendors.manage`)
-- `/admin/tenants` — **Tenant** registry, environment bindings, key rotation (`tenants.view` / `tenants.manage`)
+- `/admin/tenants` — **Tenant** registry, **VendorAccount** binding, key rotation (`tenants.view` / `tenants.manage`)
 - `/admin/payments` — **Payment** list/detail + **PaymentAttempt** history + **VendorCallback** audit log (`payments.view`, `payments.create_demo`, `payments.reconcile`)
 - `/admin/webhooks` — **WebhookDelivery** list & manual retry (`webhooks.view`, `webhooks.retry`)
 
@@ -159,7 +159,7 @@ Follow canonical [GLOSSARY.md](./GLOSSARY.md) naming:
   - Backend Gates (`can:<permission>`) are the authoritative security boundary.
   - Frontend uses `AuthService.hasPermission(permission)` (signal-backed), a route `PermissionGuard`, and a structural/attribute permission helper to hide/disable unauthorized routes, nav items, and mutation actions (`super_admin`, `operator`, `viewer`).
 - **One-Time Secret Hygiene:**
-  - `sandboxSecretKey`, `prodSecretKey`, and rotated `secretKey` live strictly in component-local ephemeral signal state while the one-time reveal modal is open, and are cleared on modal close. Never store secrets in `localStorage`, `sessionStorage`, or global services.
+  - `secretKey` returned on **Tenant** creation or key rotation lives strictly in component-local ephemeral signal state while the one-time reveal modal is open, and is cleared on modal close. Never store secrets in `localStorage`, `sessionStorage`, or global services.
 
 ---
 

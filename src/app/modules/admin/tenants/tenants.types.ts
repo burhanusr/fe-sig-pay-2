@@ -10,10 +10,10 @@ export interface TenantVendorSummary {
 
 export interface TenantVendorAccountSummary {
   id: string;
+  vendorId?: string;
   code: string;
   name: string;
-  environment: TenantEnvironment;
-  isActive: boolean;
+  environments: TenantEnvironment[];
   vendor?: TenantVendorSummary;
 }
 
@@ -21,24 +21,19 @@ export interface Tenant {
   id: string;
   name: string;
   appId: string;
-  sandboxApiKey: string;
-  prodApiKey: string;
-  sandboxVendorAccountId: string | null;
-  prodVendorAccountId: string | null;
-  sandboxVendorAccount?: TenantVendorAccountSummary | null;
-  prodVendorAccount?: TenantVendorAccountSummary | null;
-  sandboxWebhookUrl: string | null;
-  prodWebhookUrl: string | null;
-  sandboxDefaultRedirectUrl: string | null;
-  prodDefaultRedirectUrl: string | null;
+  environment: TenantEnvironment;
+  apiKey: string;
+  vendorAccountId: string;
+  vendorAccount?: TenantVendorAccountSummary | null;
+  webhookUrl: string | null;
+  defaultRedirectUrl: string | null;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
 }
 
 export interface TenantCreated extends Tenant {
-  sandboxSecretKey: string;
-  prodSecretKey: string;
+  secretKey: string;
 }
 
 export interface TenantKeyRotated {
@@ -53,33 +48,25 @@ export interface TenantKeyRotated {
 export interface CreateTenantPayload {
   name: string;
   appId: string;
-  sandboxVendorAccountId?: string | null;
-  prodVendorAccountId?: string | null;
-  sandboxWebhookUrl?: string | null;
-  prodWebhookUrl?: string | null;
-  sandboxDefaultRedirectUrl?: string | null;
-  prodDefaultRedirectUrl?: string | null;
+  environment: TenantEnvironment;
+  vendorAccountId: string;
+  webhookUrl?: string | null;
+  defaultRedirectUrl?: string | null;
 }
 
 export interface UpdateTenantPayload {
   name?: string;
-  sandboxVendorAccountId?: string | null;
-  prodVendorAccountId?: string | null;
-  sandboxWebhookUrl?: string | null;
-  prodWebhookUrl?: string | null;
-  sandboxDefaultRedirectUrl?: string | null;
-  prodDefaultRedirectUrl?: string | null;
+  vendorAccountId?: string;
+  webhookUrl?: string | null;
+  defaultRedirectUrl?: string | null;
 }
 
 export interface UpdateTenantStatusPayload {
   isActive: boolean;
 }
 
-export interface RotateTenantKeysPayload {
-  environment: TenantEnvironment;
-}
-
 export interface TenantFilterState {
+  environment?: TenantEnvironment;
   isActive?: boolean;
 }
 

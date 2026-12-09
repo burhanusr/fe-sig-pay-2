@@ -144,11 +144,11 @@ This code style applies to the `fe-sig-pay-2` frontend project (Angular 19 + Fus
 
    export type <Entity>QueryParams = QueryParams<<Entity>FilterState>;
    ```
-5. **Status Mutations:** All status changes (activate/deactivate **Vendor**, **VendorAccount**, **PaymentMethod**, **PaymentChannel**, **VendorChannel**, **Tenant**) MUST use HTTP `PUT` via `this._apiService.putData(`${url}/status`, { isActive })`.
+5. **Status Mutations:** All status changes (currently only activate/deactivate **Tenant**; **Vendor**, **VendorAccount**, **PaymentMethod**, **PaymentChannel**, and **VendorChannel** admin resources are read-only and expose no status mutation) MUST use HTTP `PUT` via `this._apiService.putData(`${url}/status`, { isActive })`.
 6. **Error Handling:** Read structured backend errors via `ApiError` (`errorCode`, `message`, `validationErrors`, `requestId`, `status`) matching `be-sig-pay-2`'s `ApiExceptionHandler` envelope. Surface field-level `validationErrors` on the corresponding Reactive Form controls and general errors via `ToastrService`.
 
 ## 5. Security & Testing Hygiene
 
 1. **Zero Cardholder Data:** Never create form controls or types for PAN, CVV, or card expiry. `CREDIT_CARD` payments strictly execute via `REDIRECT_URL` or auto-submitted `FORM_POST` to vendor-hosted pages.
-2. **One-Time Secrets:** Keep `secretKey`, `sandboxSecretKey`, and `prodSecretKey` strictly in transient component signals inside the reveal modal; clear immediately on close and never write to browser storage or console logs.
+2. **One-Time Secrets:** Keep `secretKey` strictly in transient component signals inside the reveal modal; clear immediately on close and never write to browser storage or console logs.
 3. **Unit Tests (Vitest):** Write focused unit tests (`*.spec.ts`) for pure logic helpers (checkout routing, cancel/switch guards, RBAC checks, form mappers) and domain services using Vitest (target test runner configured in Foundation F3).

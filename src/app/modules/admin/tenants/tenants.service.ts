@@ -7,7 +7,6 @@ import {
   CreateTenantPayload,
   Tenant,
   TenantCreated,
-  TenantEnvironment,
   TenantKeyRotated,
   TenantQueryParams,
   UpdateTenantPayload,
@@ -46,13 +45,10 @@ export class TenantsService {
     });
   }
 
-  rotateTenantKeys(
-    id: string,
-    environmentName: TenantEnvironment
-  ): Observable<TenantKeyRotated> {
+  rotateTenantKeys(id: string): Observable<TenantKeyRotated> {
     return this._api.postData<TenantKeyRotated>(
       `${this._tenantsUrl}/${id}/rotate-keys`,
-      { environment: environmentName }
+      {}
     );
   }
 }

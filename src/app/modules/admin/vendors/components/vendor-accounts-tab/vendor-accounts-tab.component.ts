@@ -25,7 +25,7 @@ import {
 import { DataToolbarComponent } from 'app/shared/components/data-toolbar/data-toolbar.component';
 import { finalize } from 'rxjs';
 import { VendorsService } from '../../vendors.service';
-import { Vendor, VendorAccount, VendorEnvironment } from '../../vendors.types';
+import { Vendor, VendorAccount } from '../../vendors.types';
 
 @Component({
   selector: 'admin-vendor-accounts-tab',
@@ -60,9 +60,6 @@ export class VendorAccountsTabComponent implements OnInit {
   protected readonly vendorFilter = new FormControl<string>('all', {
     nonNullable: true,
   });
-  protected readonly environmentFilter = new FormControl<string>('all', {
-    nonNullable: true,
-  });
   protected readonly sortField = signal<string>('name');
   protected readonly sortDirection = signal<'asc' | 'desc' | ''>('asc');
   protected readonly page = signal(1);
@@ -70,16 +67,14 @@ export class VendorAccountsTabComponent implements OnInit {
 
   protected readonly showReset = computed(
     () =>
-      this.search().trim() !== '' ||
-      this.vendorFilter.value !== 'all' ||
-      this.environmentFilter.value !== 'all'
+      this.search().trim() !== '' || this.vendorFilter.value !== 'all'
   );
 
   protected readonly columns: DataTableColumn[] = [
     { key: 'code', label: 'Code', sortable: true },
     { key: 'name', label: 'Account', sortable: true },
     { key: 'vendor', label: 'Vendor' },
-    { key: 'environment', label: 'Environment', sortable: true },
+    { key: 'environments', label: 'Environments' },
     { key: 'updatedAt', label: 'Updated', sortable: true },
   ];
 
@@ -99,13 +94,6 @@ export class VendorAccountsTabComponent implements OnInit {
       this.page.set(1);
       this._fetchAccounts();
     });
-
-    this.environmentFilter.valueChanges
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => {
-        this.page.set(1);
-        this._fetchAccounts();
-      });
   }
 
   ngOnInit(): void {
@@ -128,7 +116,6 @@ export class VendorAccountsTabComponent implements OnInit {
   protected onResetFilters(): void {
     this.search.set('');
     this.vendorFilter.setValue('all', { emitEvent: false });
-    this.environmentFilter.setValue('all', { emitEvent: false });
     this.page.set(1);
     this._fetchAccounts();
   }
@@ -165,7 +152,6 @@ export class VendorAccountsTabComponent implements OnInit {
     this.error.set(null);
 
     const vendorVal = this.vendorFilter.value;
-    const envVal = this.environmentFilter.value;
 
     this._vendorApi
       .getVendorAccounts({
@@ -173,8 +159,6 @@ export class VendorAccountsTabComponent implements OnInit {
         perPage: this.perPage(),
         search: this.search().trim() || undefined,
         vendorId: vendorVal !== 'all' ? vendorVal : undefined,
-        environment:
-          envVal !== 'all' ? (envVal as VendorEnvironment) : undefined,
         sortField: this.sortField(),
         sortDirection: this.sortDirection(),
       })

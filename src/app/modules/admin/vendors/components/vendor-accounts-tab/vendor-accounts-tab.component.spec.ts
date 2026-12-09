@@ -38,10 +38,7 @@ describe('VendorAccountsTabComponent', () => {
     },
     code: 'fiuu_sandbox',
     name: 'Fiuu Sandbox',
-    environment: 'sandbox',
-    isActive: true,
-    configuredCredentialKeys: ['merchantId', 'verifyKey', 'secretKey'],
-    credentialsConfigured: true,
+    environments: ['sandbox'],
   };
 
   const inactiveProdAccount: VendorAccount = {
@@ -55,10 +52,7 @@ describe('VendorAccountsTabComponent', () => {
     },
     code: 'fiuu_prod',
     name: 'Fiuu Production',
-    environment: 'production',
-    isActive: false,
-    configuredCredentialKeys: [],
-    credentialsConfigured: false,
+    environments: ['sandbox', 'production'],
   };
 
   function setup(initialVendorId: string | null = null): void {
@@ -128,24 +122,9 @@ describe('VendorAccountsTabComponent', () => {
       'code',
       'name',
       'vendor',
-      'environment',
+      'environments',
       'updatedAt',
     ]);
     expect(keys).not.toContain('actions');
-  });
-
-  it('applies environment filter when changed', () => {
-    setup();
-    const ctrl = component as unknown as {
-      environmentFilter: { setValue: (v: string) => void };
-    };
-
-    ctrl.environmentFilter.setValue('production');
-
-    expect(vendorApiMock.getVendorAccounts).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        environment: 'production',
-      })
-    );
   });
 });

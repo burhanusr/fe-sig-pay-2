@@ -5,67 +5,21 @@
 >
   <div class="space-y-4">
     <div
-      class="rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm dark:border-gray-800 dark:bg-gray-900/40"
+      class="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm dark:border-gray-800 dark:bg-gray-900/40"
     >
-      <div class="font-medium text-gray-900 dark:text-white">
-        {{ tenant.name }}
+      <div>
+        <div class="font-medium text-gray-900 dark:text-white">
+          {{ tenant.name }}
+        </div>
+        <div class="mt-0.5 font-mono text-xs text-gray-500 dark:text-gray-400">
+          {{ tenant.appId }}
+        </div>
       </div>
-      <div class="mt-0.5 font-mono text-xs text-gray-500 dark:text-gray-400">
-        {{ tenant.appId }}
-      </div>
-    </div>
-
-    <div>
-      <span
-        id="rotate-env-label"
-        class="mb-2 block text-xs font-medium text-gray-700 dark:text-gray-300"
-      >
-        Target Environment
-      </span>
-      <div
-        role="radiogroup"
-        aria-labelledby="rotate-env-label"
-        class="grid grid-cols-2 gap-2 rounded-xl border border-gray-200 bg-gray-100 p-1 dark:border-gray-800 dark:bg-gray-900"
-      >
-        <button
-          type="button"
-          role="radio"
-          [attr.aria-checked]="isSandbox()"
-          [disabled]="submitting()"
-          (click)="selectEnvironment('sandbox')"
-          class="rounded-lg px-3 py-2 text-sm font-medium transition-colors"
-          [class]="{
-            'bg-white': isSandbox(),
-            'text-gray-900': isSandbox(),
-            'shadow-xs': isSandbox(),
-            'dark:bg-gray-800': isSandbox(),
-            'dark:text-white': isSandbox(),
-            'text-gray-600': !isSandbox(),
-            'dark:text-gray-400': !isSandbox(),
-          }"
-        >
-          Sandbox
-        </button>
-        <button
-          type="button"
-          role="radio"
-          [attr.aria-checked]="isProduction()"
-          [disabled]="submitting()"
-          (click)="selectEnvironment('production')"
-          class="rounded-lg px-3 py-2 text-sm font-medium transition-colors"
-          [class]="{
-            'bg-white': isProduction(),
-            'text-gray-900': isProduction(),
-            'shadow-xs': isProduction(),
-            'dark:bg-gray-800': isProduction(),
-            'dark:text-white': isProduction(),
-            'text-gray-600': !isProduction(),
-            'dark:text-gray-400': !isProduction(),
-          }"
-        >
-          Production
-        </button>
-      </div>
+      @if (isProduction) {
+        <app-badge label="Production" variant="primary" />
+      } @else {
+        <app-badge label="Sandbox" variant="warn" />
+      }
     </div>
 
     <div
@@ -76,7 +30,7 @@
       <p class="mt-1 text-xs text-red-700 dark:text-red-300">
         Rotating
         <span class="font-semibold">
-          {{ isProduction() ? 'Production' : 'Sandbox' }}
+          {{ isProduction ? 'Production' : 'Sandbox' }}
         </span>
         keys immediately invalidates the current
         <code class="font-mono">apiKey</code> and

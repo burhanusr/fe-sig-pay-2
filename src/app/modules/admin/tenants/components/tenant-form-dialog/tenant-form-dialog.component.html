@@ -71,164 +71,128 @@
           }
         </mat-form-field>
       </div>
+
+      <mat-form-field class="fuse-mat-small w-full" floatLabel="always">
+        <mat-label>Environment</mat-label>
+        <mat-select [formControl]="form.controls.environment">
+          @for (env of environmentOptions; track env.value) {
+            <mat-option [value]="env.value">{{ env.label }}</mat-option>
+          }
+        </mat-select>
+        @if (isEditMode) {
+          <mat-hint>Environment is immutable after creation</mat-hint>
+        }
+        @if (
+          form.controls.environment.hasError('required') &&
+          form.controls.environment.touched
+        ) {
+          <mat-error>Environment is required</mat-error>
+        } @else if (form.controls.environment.hasError('serverError')) {
+          <mat-error>{{
+            form.controls.environment.getError('serverError')
+          }}</mat-error>
+        }
+      </mat-form-field>
     </section>
 
-    <!-- Section 2: Sandbox Configuration -->
+    <!-- Section 2: Configuration -->
     <section
-      class="space-y-4 rounded-xl border border-amber-200 bg-amber-50/40 p-4 dark:border-amber-900/40 dark:bg-amber-950/15"
+      class="space-y-4 rounded-xl border p-4"
+      [class]="{
+        'border-amber-200': selectedEnvironment() === 'sandbox',
+        'bg-amber-50/40': selectedEnvironment() === 'sandbox',
+        'dark:border-amber-900/40': selectedEnvironment() === 'sandbox',
+        'dark:bg-amber-950/15': selectedEnvironment() === 'sandbox',
+        'border-primary-200': selectedEnvironment() === 'production',
+        'bg-primary-50/30': selectedEnvironment() === 'production',
+        'dark:border-primary-900/40': selectedEnvironment() === 'production',
+        'dark:bg-primary-950/15': selectedEnvironment() === 'production',
+      }"
     >
       <div class="flex items-center gap-2">
         <span
-          class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold tracking-wide text-amber-800 dark:bg-amber-900/60 dark:text-amber-200"
+          class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide"
+          [class]="{
+            'bg-amber-100': selectedEnvironment() === 'sandbox',
+            'text-amber-800': selectedEnvironment() === 'sandbox',
+            'dark:bg-amber-900/60': selectedEnvironment() === 'sandbox',
+            'dark:text-amber-200': selectedEnvironment() === 'sandbox',
+            'bg-primary-100': selectedEnvironment() === 'production',
+            'text-primary-800': selectedEnvironment() === 'production',
+            'dark:bg-primary-900/60': selectedEnvironment() === 'production',
+            'dark:text-primary-200': selectedEnvironment() === 'production',
+          }"
         >
-          SANDBOX
+          {{ selectedEnvironment() }}
         </span>
         <h3 class="text-sm font-semibold text-gray-900 dark:text-white">
-          Sandbox Configuration
+          Configuration
         </h3>
       </div>
 
       <mat-form-field class="fuse-mat-small w-full" floatLabel="always">
-        <mat-label>Sandbox Vendor Account</mat-label>
-        <mat-select [formControl]="form.controls.sandboxVendorAccountId">
-          <mat-option [value]="null">None / Unassigned</mat-option>
-          @for (option of sandboxOptions(); track option.id) {
+        <mat-label>Vendor Account</mat-label>
+        <mat-select
+          [formControl]="form.controls.vendorAccountId"
+          placeholder="Select vendor account"
+        >
+          @for (option of vendorAccountOptions(); track option.id) {
             <mat-option [value]="option.id">
               {{ option.name }} ({{ option.code }})
-              @if (!option.isActive) {
-                (Inactive)
-              }
             </mat-option>
           }
         </mat-select>
-        @if (form.controls.sandboxVendorAccountId.hasError('serverError')) {
+        @if (
+          form.controls.vendorAccountId.hasError('required') &&
+          form.controls.vendorAccountId.touched
+        ) {
+          <mat-error>Vendor account is required</mat-error>
+        } @else if (form.controls.vendorAccountId.hasError('serverError')) {
           <mat-error>
-            {{ form.controls.sandboxVendorAccountId.getError('serverError') }}
+            {{ form.controls.vendorAccountId.getError('serverError') }}
           </mat-error>
         }
       </mat-form-field>
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <mat-form-field class="fuse-mat-small w-full" floatLabel="always">
-          <mat-label>Sandbox Webhook URL</mat-label>
+          <mat-label>Webhook URL</mat-label>
           <input
             matInput
             type="url"
-            [formControl]="form.controls.sandboxWebhookUrl"
-            placeholder="https://sandbox.example.com/webhooks/sigpay"
-          />
-          @if (
-            form.controls.sandboxWebhookUrl.hasError('pattern') &&
-            form.controls.sandboxWebhookUrl.touched
-          ) {
-            <mat-error>Enter a valid http:// or https:// URL</mat-error>
-          } @else if (form.controls.sandboxWebhookUrl.hasError('serverError')) {
-            <mat-error>
-              {{ form.controls.sandboxWebhookUrl.getError('serverError') }}
-            </mat-error>
-          }
-        </mat-form-field>
-
-        <mat-form-field class="fuse-mat-small w-full" floatLabel="always">
-          <mat-label>Sandbox Default Redirect URL</mat-label>
-          <input
-            matInput
-            type="url"
-            [formControl]="form.controls.sandboxDefaultRedirectUrl"
-            placeholder="https://sandbox.example.com/payment/return"
-          />
-          @if (
-            form.controls.sandboxDefaultRedirectUrl.hasError('pattern') &&
-            form.controls.sandboxDefaultRedirectUrl.touched
-          ) {
-            <mat-error>Enter a valid http:// or https:// URL</mat-error>
-          } @else if (
-            form.controls.sandboxDefaultRedirectUrl.hasError('serverError')
-          ) {
-            <mat-error>
-              {{
-                form.controls.sandboxDefaultRedirectUrl.getError('serverError')
-              }}
-            </mat-error>
-          }
-        </mat-form-field>
-      </div>
-    </section>
-
-    <!-- Section 3: Production Configuration -->
-    <section
-      class="dark:bg-primary-950/15 space-y-4 rounded-xl border border-primary-200 bg-primary-50/30 p-4 dark:border-primary-900/40"
-    >
-      <div class="flex items-center gap-2">
-        <span
-          class="inline-flex items-center rounded-full bg-primary-100 px-2.5 py-0.5 text-xs font-semibold tracking-wide text-primary-800 dark:bg-primary-900/60 dark:text-primary-200"
-        >
-          PRODUCTION
-        </span>
-        <h3 class="text-sm font-semibold text-gray-900 dark:text-white">
-          Production Configuration
-        </h3>
-      </div>
-
-      <mat-form-field class="fuse-mat-small w-full" floatLabel="always">
-        <mat-label>Production Vendor Account</mat-label>
-        <mat-select [formControl]="form.controls.prodVendorAccountId">
-          <mat-option [value]="null">None / Unassigned</mat-option>
-          @for (option of prodOptions(); track option.id) {
-            <mat-option [value]="option.id">
-              {{ option.name }} ({{ option.code }})
-              @if (!option.isActive) {
-                (Inactive)
-              }
-            </mat-option>
-          }
-        </mat-select>
-        @if (form.controls.prodVendorAccountId.hasError('serverError')) {
-          <mat-error>
-            {{ form.controls.prodVendorAccountId.getError('serverError') }}
-          </mat-error>
-        }
-      </mat-form-field>
-
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <mat-form-field class="fuse-mat-small w-full" floatLabel="always">
-          <mat-label>Production Webhook URL</mat-label>
-          <input
-            matInput
-            type="url"
-            [formControl]="form.controls.prodWebhookUrl"
+            [formControl]="form.controls.webhookUrl"
             placeholder="https://app.example.com/webhooks/sigpay"
           />
           @if (
-            form.controls.prodWebhookUrl.hasError('pattern') &&
-            form.controls.prodWebhookUrl.touched
+            form.controls.webhookUrl.hasError('pattern') &&
+            form.controls.webhookUrl.touched
           ) {
             <mat-error>Enter a valid http:// or https:// URL</mat-error>
-          } @else if (form.controls.prodWebhookUrl.hasError('serverError')) {
+          } @else if (form.controls.webhookUrl.hasError('serverError')) {
             <mat-error>
-              {{ form.controls.prodWebhookUrl.getError('serverError') }}
+              {{ form.controls.webhookUrl.getError('serverError') }}
             </mat-error>
           }
         </mat-form-field>
 
         <mat-form-field class="fuse-mat-small w-full" floatLabel="always">
-          <mat-label>Production Default Redirect URL</mat-label>
+          <mat-label>Default Redirect URL</mat-label>
           <input
             matInput
             type="url"
-            [formControl]="form.controls.prodDefaultRedirectUrl"
+            [formControl]="form.controls.defaultRedirectUrl"
             placeholder="https://app.example.com/payment/return"
           />
           @if (
-            form.controls.prodDefaultRedirectUrl.hasError('pattern') &&
-            form.controls.prodDefaultRedirectUrl.touched
+            form.controls.defaultRedirectUrl.hasError('pattern') &&
+            form.controls.defaultRedirectUrl.touched
           ) {
             <mat-error>Enter a valid http:// or https:// URL</mat-error>
           } @else if (
-            form.controls.prodDefaultRedirectUrl.hasError('serverError')
+            form.controls.defaultRedirectUrl.hasError('serverError')
           ) {
             <mat-error>
-              {{ form.controls.prodDefaultRedirectUrl.getError('serverError') }}
+              {{ form.controls.defaultRedirectUrl.getError('serverError') }}
             </mat-error>
           }
         </mat-form-field>

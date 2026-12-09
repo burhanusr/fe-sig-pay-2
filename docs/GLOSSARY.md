@@ -7,16 +7,20 @@ Pusat payment gateway internal PT Saraswanti Indo Genetech yang menghubungkan ap
 ### Core Payment Domain
 
 **Tenant**:
-Aplikasi internal PT Saraswanti Indo Genetech yang terintegrasi ke SIG Pay untuk memproses pembayaran.
+Aplikasi internal PT Saraswanti Indo Genetech yang terintegrasi ke SIG Pay pada satu **Environment** tertentu (`sandbox` atau `production`) dengan satu pasang kredensial S2S dan satu tautan **VendorAccount**.
 _Avoid_: Application, Merchant, Client
 
 **Vendor**:
-Penyedia layanan payment gateway eksternal seperti E2Pay/Fiuu, Midtrans, atau Xendit.
+Penyedia layanan payment gateway eksternal seperti E2Pay, Midtrans, atau Xendit.
 _Avoid_: Gateway, Provider, Driver
 
 **VendorAccount**:
-Identitas akun merchant milik SIG pada satu **Vendor** untuk satu lingkungan Sandbox atau Production yang dikelola di sisi server dan tertaut ke kredensial rahasia milik SIG pada **Vendor** tersebut.
+Identitas satu akun merchant milik SIG pada satu **Vendor** yang mencakup seluruh **Environment** yang disediakan **Vendor** tersebut dan dikelola di sisi server. Semua akun yang terdaftar dianggap aktif.
 _Avoid_: Merchant, VendorConfig
+
+**Environment**:
+Lingkungan Sandbox atau Production tempat sebuah **Payment** diproses. Environment ditentukan oleh **Payment** dan **Tenant**, bukan oleh **VendorAccount**. Simulator hanya tersedia di Sandbox.
+_Avoid_: Mode, Stage
 
 **PaymentMethod**:
 Kelompok cara pembayaran standar di SIG Pay seperti Virtual Account, QRIS, E-Wallet, Retail OTC, atau Kartu Kredit.

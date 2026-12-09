@@ -41,6 +41,7 @@ yarn-error.log
 testem.log
 /typings
 /docs/tickets/
+.impeccable
 
 # System Files
 .DS_Store

@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,21 +11,16 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
+import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { AuthService } from 'app/core/auth/auth.service';
-import { BadgeComponent } from 'app/shared/components/badge/badge.component';
 import { ButtonComponent } from 'app/shared/components/button/button.component';
-import {
-  DataTableColumn,
-  DataTableComponent,
-  DataTablePageEvent,
-  DataTableSortEvent,
-} from 'app/shared/components/data-table/data-table.component';
-import { DataToolbarComponent } from 'app/shared/components/data-toolbar/data-toolbar.component';
-import { PageHeaderComponent } from 'app/shared/components/page-header/page-header.component';
+import { PageContainerComponent } from 'app/shared/components/page-layout/page-container/page-container.component';
+import { PageContentComponent } from 'app/shared/components/page-layout/page-content/page-content.component';
+import { PageHeaderComponent } from 'app/shared/components/page-layout/page-header/page-header.component';
 import { ToastrService } from 'app/shared/components/toastr/toastr.service';
-import { finalize } from 'rxjs';
+import { debounceTime, distinctUntilChanged, finalize } from 'rxjs';
 import { TenantDetailDialogComponent } from './components/tenant-detail-dialog/tenant-detail-dialog.component';
 import {
   TenantFormDialogComponent,
@@ -34,20 +30,37 @@ import { TenantRotateKeysDialogComponent } from './components/tenant-rotate-keys
 import { TenantSecretRevealDialogComponent } from './components/tenant-secret-reveal-dialog/tenant-secret-reveal-dialog.component';
 import { TenantStatusConfirmDialogComponent } from './components/tenant-status-confirm-dialog/tenant-status-confirm-dialog.component';
 import { TenantsService } from './tenants.service';
-import { Tenant, TenantKeyRotated } from './tenants.types';
+import { Tenant, TenantEnvironment, TenantKeyRotated } from './tenants.types';
+
+export type TenantQuickFilter = 'all' | 'production' | 'sandbox' | 'inactive';
+
+export interface TenantReadinessStep {
+  key: string;
+  label: string;
+  icon: string;
+  configured: boolean;
+}
+
+const AVATAR_TONES = [
+  'bg-[#1E3A8A] text-white',
+  'bg-[#2563EB] text-white',
+  'bg-[#0EA5E9] text-white',
+  'bg-[#DBEAFE] text-[#1E3A8A] dark:bg-primary-900/60 dark:text-primary-200',
+] as const;
 
 @Component({
   selector: 'admin-tenants',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DatePipe,
     ReactiveFormsModule,
-    MatFormFieldModule,
-    MatSelectModule,
+    MatIconModule,
+    MatMenuModule,
+    MatTooltipModule,
+    PageContainerComponent,
     PageHeaderComponent,
-    DataToolbarComponent,
-    DataTableComponent,
-    BadgeComponent,
+    PageContentComponent,
     ButtonComponent,
   ],
   templateUrl: './tenants.component.html',
@@ -65,34 +78,63 @@ export class TenantsComponent implements OnInit {
 
   protected readonly tenants = signal<Tenant[]>([]);
   protected readonly loading = signal<boolean>(false);
+
   protected readonly total = signal<number>(0);
   protected readonly page = signal<number>(1);
   protected readonly perPage = signal<number>(15);
   protected readonly search = signal<string>('');
   protected readonly sortField = signal<string>('name');
   protected readonly sortDirection = signal<'asc' | 'desc'>('asc');
-  protected readonly pagination = computed(() => ({
-    total: this.total(),
-    page: this.page(),
-    perPage: this.perPage(),
-  }));
-  protected readonly statusFilterControl = new FormControl<
-    'all' | 'active' | 'inactive'
-  >('all', { nonNullable: true });
 
-  protected readonly columns = computed<DataTableColumn[]>(() => [
-    { key: 'name', label: 'Name', sortable: true },
-    { key: 'appId', label: 'App ID', sortable: true },
-    { key: 'sandboxVendorAccount', label: 'Sandbox Account', sortable: false },
-    { key: 'prodVendorAccount', label: 'Production Account', sortable: false },
-    { key: 'isActive', label: 'Status', sortable: true },
-    { key: 'actions', label: 'Actions', sortable: false, align: 'right' },
-  ]);
+  protected readonly quickFilterControl = new FormControl<TenantQuickFilter>(
+    'all',
+    { nonNullable: true }
+  );
+  protected readonly quickFilter = signal<TenantQuickFilter>('all');
+  protected readonly quickFilterOptions: ReadonlyArray<{
+    key: TenantQuickFilter;
+    label: string;
+  }> = [
+    { key: 'all', label: 'All' },
+    { key: 'production', label: 'Production' },
+    { key: 'sandbox', label: 'Sandbox' },
+    { key: 'inactive', label: 'Inactive' },
+  ];
+  protected readonly searchControl = new FormControl<string>('', {
+    nonNullable: true,
+  });
+
+  protected readonly totalPages = computed(() =>
+    Math.max(1, Math.ceil(this.total() / this.perPage()))
+  );
+  protected readonly rangeStart = computed(() =>
+    this.total() === 0 ? 0 : (this.page() - 1) * this.perPage() + 1
+  );
+  protected readonly rangeEnd = computed(() =>
+    Math.min(this.page() * this.perPage(), this.total())
+  );
+  protected readonly canGoPrevious = computed(() => this.page() > 1);
+  protected readonly canGoNext = computed(
+    () => this.page() < this.totalPages()
+  );
 
   ngOnInit(): void {
-    this.statusFilterControl.valueChanges
+    this.quickFilterControl.valueChanges
       .pipe(takeUntilDestroyed(this._destroyRef))
-      .subscribe(() => {
+      .subscribe((value) => {
+        this.quickFilter.set(value);
+        this.page.set(1);
+        this._fetchTenants();
+      });
+
+    this.searchControl.valueChanges
+      .pipe(
+        debounceTime(300),
+        distinctUntilChanged(),
+        takeUntilDestroyed(this._destroyRef)
+      )
+      .subscribe((value) => {
+        this.search.set(value.trim());
         this.page.set(1);
         this._fetchTenants();
       });
@@ -100,23 +142,108 @@ export class TenantsComponent implements OnInit {
     this._fetchTenants();
   }
 
-  protected onSearchChange(value: string): void {
-    this.search.set(value);
+  protected setQuickFilter(value: TenantQuickFilter): void {
+    if (this.quickFilterControl.value === value) {
+      return;
+    }
+    this.quickFilterControl.setValue(value);
+  }
+
+  protected clearSearch(): void {
+    this.searchControl.setValue('');
+  }
+
+  protected resetFilters(): void {
+    this.searchControl.setValue('', { emitEvent: false });
+    this.search.set('');
+    this.quickFilterControl.setValue('all', { emitEvent: false });
+    this.quickFilter.set('all');
     this.page.set(1);
     this._fetchTenants();
   }
 
-  protected onPageChange(event: DataTablePageEvent): void {
-    this.page.set(event.page);
-    this.perPage.set(event.perPage);
+  protected onRefresh(): void {
     this._fetchTenants();
   }
 
-  protected onSortChange(event: DataTableSortEvent): void {
-    this.sortField.set(event.sortField);
-    this.sortDirection.set(event.sortDirection === 'desc' ? 'desc' : 'asc');
+  protected toggleSort(field: string): void {
+    if (this.sortField() === field) {
+      this.sortDirection.update((dir) => (dir === 'asc' ? 'desc' : 'asc'));
+    } else {
+      this.sortField.set(field);
+      this.sortDirection.set('asc');
+    }
     this.page.set(1);
     this._fetchTenants();
+  }
+
+  protected goPrevious(): void {
+    if (!this.canGoPrevious()) {
+      return;
+    }
+    this.page.update((p) => p - 1);
+    this._fetchTenants();
+  }
+
+  protected goNext(): void {
+    if (!this.canGoNext()) {
+      return;
+    }
+    this.page.update((p) => p + 1);
+    this._fetchTenants();
+  }
+
+  protected getInitial(name: string): string {
+    const trimmed = name.trim();
+    return trimmed ? trimmed.charAt(0).toUpperCase() : '?';
+  }
+
+  protected getAvatarClass(tenant: Tenant): string {
+    if (!tenant.isActive) {
+      return 'bg-slate-200/90 text-slate-600 dark:bg-slate-700 dark:text-slate-300';
+    }
+    let hash = 0;
+    for (let i = 0; i < tenant.appId.length; i++) {
+      hash = (hash * 31 + tenant.appId.charCodeAt(i)) >>> 0;
+    }
+    return AVATAR_TONES[hash % AVATAR_TONES.length];
+  }
+
+  protected getReadinessSteps(tenant: Tenant): TenantReadinessStep[] {
+    return [
+      {
+        key: 'vendor-account',
+        label: tenant.vendorAccountId
+          ? `Vendor account: ${tenant.vendorAccount?.name ?? 'Linked'}`
+          : 'Vendor account not linked',
+        icon: 'heroicons_outline:building-library',
+        configured: Boolean(tenant.vendorAccountId),
+      },
+      {
+        key: 'webhook-url',
+        label: tenant.webhookUrl
+          ? 'Webhook URL configured'
+          : 'Webhook URL not set',
+        icon: 'heroicons_outline:signal',
+        configured: Boolean(tenant.webhookUrl),
+      },
+      {
+        key: 'default-redirect-url',
+        label: tenant.defaultRedirectUrl
+          ? 'Default redirect URL configured'
+          : 'Default redirect URL not set',
+        icon: 'heroicons_outline:arrow-top-right-on-square',
+        configured: Boolean(tenant.defaultRedirectUrl),
+      },
+    ];
+  }
+
+  protected getReadinessCount(tenant: Tenant): number {
+    return (
+      (tenant.vendorAccountId ? 1 : 0) +
+      (tenant.webhookUrl ? 1 : 0) +
+      (tenant.defaultRedirectUrl ? 1 : 0)
+    );
   }
 
   protected openCreateDialog(): void {
@@ -270,9 +397,12 @@ export class TenantsComponent implements OnInit {
   private _fetchTenants(): void {
     this.loading.set(true);
 
-    const statusFilter = this.statusFilterControl.value;
-    const isActive =
-      statusFilter === 'all' ? undefined : statusFilter === 'active';
+    const quickFilter = this.quickFilterControl.value;
+    const environment: TenantEnvironment | undefined =
+      quickFilter === 'production' || quickFilter === 'sandbox'
+        ? quickFilter
+        : undefined;
+    const isActive = quickFilter === 'inactive' ? false : undefined;
 
     this._tenantsService
       .getTenants({
@@ -281,6 +411,7 @@ export class TenantsComponent implements OnInit {
         search: this.search() || undefined,
         sortField: this.sortField(),
         sortDirection: this.sortDirection(),
+        environment,
         isActive,
       })
       .pipe(

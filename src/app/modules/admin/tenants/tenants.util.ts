@@ -2,6 +2,7 @@ import { FormGroup } from '@angular/forms';
 import { ApiError } from 'app/core/api/api.types';
 import {
   CreateTenantPayload,
+  TenantEnvironment,
   TenantVendorAccountSummary,
   UpdateTenantPayload,
 } from './tenants.types';
@@ -9,18 +10,17 @@ import {
 export interface TenantFormRawValue {
   name: string;
   appId?: string;
-  sandboxVendorAccountId: string | null;
-  prodVendorAccountId: string | null;
-  sandboxWebhookUrl: string | null;
-  prodWebhookUrl: string | null;
-  sandboxDefaultRedirectUrl: string | null;
-  prodDefaultRedirectUrl: string | null;
+  environment?: TenantEnvironment;
+  vendorAccountId: string | null;
+  webhookUrl: string | null;
+  defaultRedirectUrl: string | null;
 }
 
 export interface TenantVendorAccountOption {
   id: string;
   code: string;
   name: string;
+  environments?: TenantEnvironment[];
 }
 
 function normalizeNullableString(
@@ -39,14 +39,10 @@ export function buildTenantCreatePayload(
   return {
     name: raw.name.trim(),
     appId: (raw.appId ?? '').trim(),
-    sandboxVendorAccountId: normalizeNullableString(raw.sandboxVendorAccountId),
-    prodVendorAccountId: normalizeNullableString(raw.prodVendorAccountId),
-    sandboxWebhookUrl: normalizeNullableString(raw.sandboxWebhookUrl),
-    prodWebhookUrl: normalizeNullableString(raw.prodWebhookUrl),
-    sandboxDefaultRedirectUrl: normalizeNullableString(
-      raw.sandboxDefaultRedirectUrl
-    ),
-    prodDefaultRedirectUrl: normalizeNullableString(raw.prodDefaultRedirectUrl),
+    environment: raw.environment ?? 'sandbox',
+    vendorAccountId: (raw.vendorAccountId ?? '').trim(),
+    webhookUrl: normalizeNullableString(raw.webhookUrl),
+    defaultRedirectUrl: normalizeNullableString(raw.defaultRedirectUrl),
   };
 }
 
@@ -55,14 +51,9 @@ export function buildTenantUpdatePayload(
 ): UpdateTenantPayload {
   return {
     name: raw.name.trim(),
-    sandboxVendorAccountId: normalizeNullableString(raw.sandboxVendorAccountId),
-    prodVendorAccountId: normalizeNullableString(raw.prodVendorAccountId),
-    sandboxWebhookUrl: normalizeNullableString(raw.sandboxWebhookUrl),
-    prodWebhookUrl: normalizeNullableString(raw.prodWebhookUrl),
-    sandboxDefaultRedirectUrl: normalizeNullableString(
-      raw.sandboxDefaultRedirectUrl
-    ),
-    prodDefaultRedirectUrl: normalizeNullableString(raw.prodDefaultRedirectUrl),
+    vendorAccountId: (raw.vendorAccountId ?? '').trim(),
+    webhookUrl: normalizeNullableString(raw.webhookUrl),
+    defaultRedirectUrl: normalizeNullableString(raw.defaultRedirectUrl),
   };
 }
 
@@ -84,6 +75,7 @@ export function mergeBoundVendorAccountOption(
       id: boundAccount.id,
       code: boundAccount.code,
       name: boundAccount.name,
+      environments: boundAccount.environments,
     },
     ...options,
   ];
@@ -94,14 +86,23 @@ export function applyTenantValidationErrors(
   error: ApiError | null | undefined
 ): void {
   const items = error?.validationErrors;
-  if (!Array.isArray(items) || items.length === 0) {
+  if (Array.isArray(items) && items.length > 0) {
+    for (const item of items) {
+      const control = form.get(item.field);
+      if (control) {
+        control.setErrors({ serverError: item.message });
+        control.markAsTouched();
+      }
+    }
     return;
   }
 
-  for (const item of items) {
-    const control = form.get(item.field);
+  if (error?.errorCode === 'VENDOR_ACCOUNT_ENVIRONMENT_NOT_CONFIGURED') {
+    const message =
+      error.message || 'Vendor account is not configured for this environment.';
+    const control = form.get('vendorAccountId');
     if (control) {
-      control.setErrors({ serverError: item.message });
+      control.setErrors({ serverError: message });
       control.markAsTouched();
     }
   }
